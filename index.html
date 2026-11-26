@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lire et écouter le Coran</title>
+<meta name="theme-color" content="#0f4c5c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: calme, respectueux, peu de couleurs.
+   IDEA: un mushaf : page claire, cadre sobre, numéros d'ayah en médaillon.
+   PICTURE: le texte arabe lui-même, grand, au centre.
+   COLOUR and TYPE: sarcelle profond, or, papier ; Amiri pour l'arabe, Inter pour le reste.
+   LAYOUT: liste des sourates à gauche, lecture au centre, lecteur audio fixé en bas. */
+:root{color-scheme:light;--bg:#f7f3ea;--paper:#fffdf8;--ink:#1c2a2e;--muted:#5d6b6e;--line:#e4dccb;--teal:#0f4c5c;--teal-ink:#fff;--gold:#a8822e;--hi:#f1e6c8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a1d;--paper:#152328;--ink:#e8e4da;--muted:#9aa8aa;--line:#26383d;--teal:#1d6b7d;--gold:#d6b25e;--hi:#243a33}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a1d;--paper:#152328;--ink:#e8e4da;--muted:#9aa8aa;--line:#26383d;--teal:#1d6b7d;--gold:#d6b25e;--hi:#243a33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header.top{display:flex;align-items:center;gap:12px;padding:12px max(3vw,16px);background:var(--teal);color:var(--teal-ink)}
+header.top h1{font-size:20px;margin:0;font-weight:600;flex:1}
+header.top .ar{font-family:Amiri,serif;font-size:24px;font-weight:400}
+.iconbtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:10px;min-height:44px;padding:0 14px}
+.app{display:grid;grid-template-columns:320px minmax(0,1fr);height:calc(100dvh - 68px - 92px)}
+aside{border-inline-end:1px solid var(--line);display:flex;flex-direction:column;background:var(--paper)}
+.search{padding:12px;border-bottom:1px solid var(--line)}
+.search input{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#list{overflow-y:auto;flex:1;margin:0;padding:0;list-style:none}
+#list button{width:100%;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;text-align:start;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;min-height:56px}
+#list button:hover{background:var(--hi)}
+#list button[aria-current=true]{background:var(--hi);box-shadow:inset 3px 0 var(--gold)}
+.num{width:34px;height:34px;display:grid;place-items:center;border:1.5px solid var(--gold);border-radius:50%;font-size:13px;color:var(--gold);transform:rotate(45deg);border-radius:8px}
+.num span{transform:rotate(-45deg)}
+.sname{font-weight:600}.smeta{font-size:13px;color:var(--muted)}
+.sar{font-family:Amiri,serif;font-size:22px;color:var(--teal)}
+main{overflow-y:auto;scroll-behavior:smooth}
+.reader{max-width:860px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.shead{text-align:center;padding:24px 16px;border:1px solid var(--line);border-radius:16px;background:var(--paper);position:relative;margin-bottom:20px}
+.shead .sar{font-size:44px;line-height:1.3}
+.shead h2{margin:4px 0 2px;font-size:22px}
+.shead p{margin:0;color:var(--muted);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.chip.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.basmala{font-family:Amiri,serif;font-size:32px;text-align:center;margin:8px 0 20px;color:var(--teal)}
+.ayah{padding:18px 16px;border-bottom:1px solid var(--line);border-radius:12px;transition:background .3s}
+.ayah.playing{background:var(--hi)}
+.ayah .ar{font-family:Amiri,serif;direction:rtl;text-align:right;font-size:calc(30px*var(--fs,1));line-height:2.1}
+.marker{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;margin-inline:.25em;border:1.5px solid var(--gold);border-radius:50%;font-size:.6em;color:var(--gold);vertical-align:middle;font-family:Inter,sans-serif}
+.ayah .tr{margin-top:8px;color:var(--muted);font-size:calc(16px*var(--fs,1))}
+.ayah .tl{margin-top:6px;font-style:italic;font-size:14px;color:var(--muted)}
+.arow{display:flex;gap:6px;margin-top:8px}
+.arow button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:36px;padding:0 10px;font-size:13px;color:var(--muted)}
+.state{padding:48px 16px;text-align:center;color:var(--muted)}
+.state button{margin-top:12px}
+.note{margin:0 0 16px;padding:12px 16px;border:1px solid var(--gold);border-radius:12px;background:var(--hi);font-size:15px}
+.note a{color:var(--teal);font-weight:600}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;width:min(560px,94vw);z-index:5;margin:0;box-shadow:0 6px 24px rgba(0,0,0,.18);background:var(--paper)}
+#toast[hidden]{display:none}
+#toast button{float:right;border:0;background:transparent;min-height:32px;font-size:18px;color:var(--muted)}
+.chip{text-decoration:none;display:inline-grid;place-items:center}
+footer.player{position:fixed;inset:auto 0 0 0;height:92px;background:var(--paper);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px max(3vw,12px);flex-wrap:wrap;justify-content:center}
+.pbtn{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center}
+.pbtn.main{width:56px;height:56px;background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+.pbtn svg{width:22px;height:22px;fill:currentColor}
+.pbtn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.pinfo{min-width:140px;font-size:14px}
+.pinfo b{display:block}
+.pinfo span{color:var(--muted);font-size:13px}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:15px;max-width:220px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog label{display:block;margin:12px 0 4px;font-size:14px;color:var(--muted)}
+dialog select{width:100%;max-width:none}
+dialog h3{margin:0 0 4px}
+.back{display:none}
+@media(max-width:800px){
+ .app{grid-template-columns:minmax(0,1fr);height:auto}
+ aside{height:calc(100dvh - 68px - 92px)}
+ main{height:calc(100dvh - 68px - 92px)}
+ body.reading aside{display:none}body:not(.reading) main{display:none}
+ .back{display:inline-block}
+ header.top .ar{display:none}header.top h1{font-size:17px}
+ footer.player{height:auto;min-height:92px}
+ .pinfo{display:none}
+ #reciterTop{max-width:150px}
+}
+@media(prefers-reduced-motion:reduce){main{scroll-behavior:auto}.ayah{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="iconbtn back" id="backBtn" aria-label="Retour à la liste">‹ Sourates</button>
+  <h1>Le Noble Coran <span class="ar">القرآن الكريم</span></h1>
+  <button class="iconbtn" id="settingsBtn">Réglages</button>
+</header>
+
+<div class="app">
+  <aside>
+    <div class="search"><input id="q" type="search" placeholder="Chercher une sourate (nom ou numéro)" aria-label="Chercher une sourate"></div>
+    <ul id="list"><li class="state">Chargement des sourates…</li></ul>
+  </aside>
+  <main id="main"><div class="reader" id="reader"><div class="state">Choisissez une sourate dans la liste pour commencer la lecture.</div></div></main>
+</div>
+
+<footer class="player">
+  <div class="pinfo"><b id="pTitle">Aucune lecture</b><span id="pSub">Choisissez une sourate</span></div>
+  <button class="pbtn" id="prevBtn" aria-label="Verset précédent"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></svg></button>
+  <button class="pbtn main" id="playBtn" aria-label="Lecture"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+  <button class="pbtn" id="nextBtn" aria-label="Verset suivant"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+  <button class="pbtn" id="repeatBtn" aria-pressed="false" aria-label="Répéter le verset"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+  <select id="reciterTop" aria-label="Récitateur"></select>
+</footer>
+
+<dialog id="settings">
+  <h3>Réglages</h3>
+  <label for="trSel">Traduction</label>
+  <select id="trSel">
+    <option value="fr">Français (Hamidullah)</option>
+    <option value="en">Anglais (Sahih International)</option>
+    <option value="none">Aucune (arabe seul)</option>
+  </select>
+  <label for="tlSel">Translittération (phonétique)</label>
+  <select id="tlSel"><option value="off">Masquer</option><option value="on">Afficher</option></select>
+  <label for="fsSel">Taille du texte</label>
+  <select id="fsSel"><option value="0.85">Petite</option><option value="1">Normale</option><option value="1.25">Grande</option><option value="1.5">Très grande</option></select>
+  <label for="spSel">Vitesse de récitation</label>
+  <select id="spSel"><option value="0.75">0,75×</option><option value="1">1×</option><option value="1.25">1,25×</option></select>
+  <div class="tools" style="justify-content:flex-end"><button class="chip primary" id="closeSet">Fermer</button></div>
+</dialog>
+
+<p class="note" id="toast" role="alert" hidden></p>
+<audio id="audio" preload="auto"></audio>
+
+<script>
+{
+const CDN='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/';
+const FILES={fr:'quran_fr.json',en:'quran_en.json',none:'quran.json',tl:'quran_transliteration.json'};
+const RECITERS=[
+ ['ar.alafasy','Mishary Rashid Alafasy',128,'Alafasy_128kbps'],['ar.abdulbasitmurattal','Abdul Basit (Murattal)',192,'Abdul_Basit_Murattal_192kbps'],
+ ['ar.husary','Mahmoud Khalil Al-Husary',128,'Husary_128kbps'],['ar.minshawi','Mohamed Siddiq Al-Minshawi',128,'Minshawy_Murattal_128kbps'],
+ ['ar.abdurrahmaansudais','Abdurrahman As-Sudais',192,'Abdurrahmaan_As-Sudais_192kbps'],['ar.mahermuaiqly','Maher Al-Muaiqly',128,'MaherAlMuaiqly128kbps'],
+ ['ar.saoodshuraym','Saoud Ash-Shuraym',64,'Saood_ash-Shuraym_128kbps'],['ar.hudhaify','Ali Al-Hudhaify',128,'Hudhaify_128kbps'],['ar.shaatree','Abu Bakr Ash-Shaatree',128,'Abu_Bakr_Ash-Shaatree_128kbps']];
+const BASMALA='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('coran.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('coran.'+k,JSON.stringify(v))}catch(e){}}};
+
+const S={data:{},surahs:[],offsets:[],cur:null,ayahs:[],idx:-1,playing:false,repeat:false,audioBlocked:false,
+ reciter:store.get('reciter','ar.alafasy'),tr:store.get('tr2','fr'),tl:store.get('tl','off'),fs:store.get('fs','1'),speed:store.get('speed','1')};
+if(!FILES[S.tr])S.tr='fr';
+const audio=$('audio');
+
+$('reciterTop').innerHTML=RECITERS.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('');
+$('reciterTop').value=S.reciter;$('trSel').value=S.tr;$('tlSel').value=S.tl;$('fsSel').value=S.fs;$('spSel').value=S.speed;
+document.documentElement.style.setProperty('--fs',S.fs);
+const typeFr=t=>t==='meccan'?'Mecquoise':'Médinoise';
+
+async function getFile(key){
+ if(S.data[key])return S.data[key];
+ const name=FILES[key];let lastErr;
+ for(const url of [name,CDN+name]){
+  try{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(Array.isArray(j)&&j.length===114){S.data[key]=j;return j}}catch(e){lastErr=e}
+ }
+ throw lastErr||new Error('Données introuvables');
+}
+
+async function loadList(){
+ $('list').innerHTML='<li class="state">Chargement des sourates…</li>';
+ try{const d=await getFile(S.tr);
+  let acc=0;S.offsets=d.map(c=>{const o=acc;acc+=c.total_verses;return o});
+  S.surahs=d.map(c=>({number:c.id,name:c.name,tname:c.transliteration,meaning:c.translation,type:c.type,count:c.total_verses}));
+  renderList();
+  const last=store.get('last',null);
+  if(last&&!S.cur){$('reader').innerHTML=`<div class="state">Reprendre là où vous vous êtes arrêté :<br><button class="chip primary" id="resume">Sourate ${+last.s}, verset ${+last.a}</button></div>`;
+   $('resume').onclick=()=>openSurah(+last.s,+last.a)}
+ }catch(e){$('list').innerHTML=`<li class="state">Impossible de charger le Coran. Vérifiez votre connexion Internet.<br><button class="chip" id="retry">Réessayer</button></li>`;$('retry').onclick=loadList}
+}
+function renderList(){
+ const q=$('q').value.trim().toLowerCase();
+ const items=S.surahs.filter(s=>!q||String(s.number)===q||s.tname.toLowerCase().includes(q)||String(s.meaning).toLowerCase().includes(q)||s.name.includes(q));
+ $('list').innerHTML=items.length?items.map(s=>`<li><button data-n="${s.number}" aria-current="${!!(S.cur&&S.cur.number===s.number)}">
+  <span class="num"><span>${s.number}</span></span>
+  <span><span class="sname">${esc(s.tname)}</span><br><span class="smeta">${esc(s.meaning)} · ${s.count} versets</span></span>
+  <span class="sar">${esc(s.name)}</span></button></li>`).join(''):'<li class="state">Aucune sourate trouvée.</li>';
+}
+$('list').onclick=e=>{const b=e.target.closest('button[data-n]');if(b)openSurah(+b.dataset.n)};
+$('q').oninput=renderList;
+
+function audioUrl(i,alt){
+ const r=RECITERS.find(x=>x[0]===S.reciter)||RECITERS[0];
+ if(alt){const p=n=>String(n).padStart(3,'0');return `https://everyayah.com/data/${r[3]}/${p(S.cur.number)}${p(S.ayahs[i].n)}.mp3`}
+ const g=S.offsets[S.cur.number-1]+S.ayahs[i].n;
+ return `https://cdn.islamic.network/quran/audio/${r[2]}/${r[0]}/${g}.mp3`;
+}
+
+let loadToken=0;
+async function openSurah(n,startAyah){
+ const tok=++loadToken;stop();
+ document.body.classList.add('reading');
+ $('reader').innerHTML='<div class="state">Chargement de la sourate…</div>';
+ try{
+  const d=await getFile(S.tr);const tl=S.tl==='on'?await getFile('tl'):null;
+  if(tok!==loadToken)return;
+  const c=d[n-1];
+  S.cur=S.surahs[n-1];S.idx=-1;
+  S.ayahs=c.verses.map((v,i)=>({n:v.id,ar:v.text,tr:v.translation,tl:tl?tl[n-1].verses[i].transliteration:null}));
+  renderReader();renderList();
+  const li=$('list').querySelector(`[data-n="${n}"]`);if(li)li.scrollIntoView({block:'nearest'});
+  $('pTitle').textContent=`${n}. ${S.cur.tname}`;$('pSub').textContent='Prêt à écouter';
+  if(startAyah&&startAyah<=S.ayahs.length){S.idx=startAyah-1;highlight(true)}else $('main').scrollTop=0;
+ }catch(e){if(tok!==loadToken)return;
+  $('reader').innerHTML=`<div class="state">Impossible de charger cette sourate. Vérifiez votre connexion.<br><button class="chip" id="retry2">Réessayer</button></div>`;
+  $('retry2').onclick=()=>openSurah(n,startAyah)}
+}
+function audioNote(){
+ if(!S.audioBlocked||!S.cur)return'';
+ return `<p class="note" id="audioNote">L'écoute n'est pas possible dans cet aperçu. Écoutez cette sourate sur <a href="https://quran.com/${S.cur.number}" target="_blank" rel="noopener">quran.com/${S.cur.number}</a>, ou ouvrez le fichier de l'application dans votre navigateur.</p>`;
+}
+function renderReader(){
+ const s=S.cur;
+ $('reader').innerHTML=`${audioNote()}<section class="shead"><div class="sar">${esc(s.name)}</div>
+  <h2>${s.number}. ${esc(s.tname)}</h2><p>${esc(s.meaning)} · ${typeFr(s.type)} · ${s.count} versets</p>
+  <div class="tools"><button class="chip primary" id="playAll">Écouter la sourate</button>
+  ${s.number>1?'<button class="chip" id="prevS">‹ Précédente</button>':''}${s.number<114?'<button class="chip" id="nextS">Suivante ›</button>':''}</div></section>
+  ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>`:''}
+  ${S.ayahs.map((a,i)=>`<article class="ayah" id="a${i}"><div class="ar">${esc(a.ar)}<span class="marker">${a.n}</span></div>
+   ${a.tl?`<div class="tl">${esc(a.tl)}</div>`:''}${a.tr?`<div class="tr">${a.n}. ${esc(a.tr)}</div>`:''}
+   <div class="arow"><button data-play="${i}">▶ Écouter</button><button data-mark="${i}">Marque-page</button></div></article>`).join('')}`;
+ $('playAll').onclick=()=>playAt(0);
+ if($('prevS'))$('prevS').onclick=()=>openSurah(s.number-1);
+ if($('nextS'))$('nextS').onclick=()=>openSurah(s.number+1);
+}
+$('reader').addEventListener('click',e=>{
+ const p=e.target.closest('[data-play]');if(p)return playAt(+p.dataset.play);
+ const m=e.target.closest('[data-mark]');if(m){store.set('last',{s:S.cur.number,a:+m.dataset.mark+1});m.textContent='✓ Enregistré';setTimeout(()=>{m.textContent='Marque-page'},1500)}
+});
+
+function highlight(scroll){
+ document.querySelectorAll('.ayah.playing').forEach(x=>x.classList.remove('playing'));
+ const el=$('a'+S.idx);if(el){el.classList.add('playing');if(scroll)el.scrollIntoView({block:'center'})}
+ if(S.cur&&S.idx>=0){$('pSub').textContent=`Verset ${S.idx+1} / ${S.ayahs.length}`;store.set('last',{s:S.cur.number,a:S.idx+1})}
+}
+function setIcon(){$('playIcon').innerHTML=S.playing?'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('playBtn').setAttribute('aria-label',S.playing?'Pause':'Lecture')}
+let errCount=0;
+function showToast(){
+ const t=$('toast');const n=S.cur?S.cur.number:1;
+ t.innerHTML=`<button id="toastX" aria-label="Fermer">×</button><b>Pas de son ici.</b> Cette page bloque l'audio. Écoutez la sourate sur <a href="https://quran.com/${n}" target="_blank" rel="noopener">quran.com/${n}</a>, ou ouvrez l'application depuis son propre lien.`;
+ t.hidden=false;$('toastX').onclick=()=>{t.hidden=true};
+}
+function audioFailed(){
+ S.playing=false;setIcon();errCount++;showToast();
+ if(!S.audioBlocked){S.audioBlocked=true;if(!$('audioNote'))$('reader').insertAdjacentHTML('afterbegin',audioNote())}
+ $('pSub').textContent='Audio indisponible ici';
+}
+function playAt(i,alt){
+ if(!S.ayahs.length||i<0)return;
+ if(i>=S.ayahs.length){stop();$('pSub').textContent='Sourate terminée';return}
+ S.idx=i;highlight(true);
+ audio.src=audioUrl(i,alt);audio.playbackRate=+S.speed;
+ const p=audio.play();
+ if(p&&p.then)p.then(()=>{errCount=0;S.playing=true;setIcon()}).catch(err=>{if(err&&err.name==='NotAllowedError'){S.playing=false;setIcon();$('pSub').textContent='Appuyez sur ▶ pour écouter'}else if(!alt)playAt(i,true);else audioFailed()});
+}
+function stop(){audio.pause();S.playing=false;setIcon()}
+audio.onended=()=>S.repeat?playAt(S.idx):playAt(S.idx+1);
+audio.onpause=()=>{S.playing=false;setIcon()};audio.onplay=()=>{S.playing=true;setIcon()};
+
+$('playBtn').onclick=()=>{if(!S.ayahs.length)return;if(S.playing)audio.pause();else if(S.idx<0)playAt(0);else if(audio.src&&!audio.ended&&audio.currentTime>0)audio.play().catch(audioFailed);else playAt(S.idx)};
+$('prevBtn').onclick=()=>playAt(Math.max(0,S.idx-1));
+$('nextBtn').onclick=()=>playAt(S.idx+1);
+$('repeatBtn').onclick=()=>{S.repeat=!S.repeat;$('repeatBtn').setAttribute('aria-pressed',S.repeat)};
+$('reciterTop').onchange=e=>{S.reciter=e.target.value;store.set('reciter',S.reciter);if(S.playing&&S.idx>=0)playAt(S.idx)};
+$('backBtn').onclick=()=>document.body.classList.remove('reading');
+$('settingsBtn').onclick=()=>{const d=$('settings');if(d.showModal)d.showModal();else d.setAttribute('open','')};
+$('closeSet').onclick=()=>{const d=$('settings');if(d.close)d.close();else d.removeAttribute('open')};
+$('fsSel').onchange=e=>{S.fs=e.target.value;store.set('fs',S.fs);document.documentElement.style.setProperty('--fs',S.fs)};
+$('spSel').onchange=e=>{S.speed=e.target.value;store.set('speed',S.speed);audio.playbackRate=+S.speed};
+const reload=()=>{if(S.cur)openSurah(S.cur.number,S.idx>=0?S.idx+1:undefined);else loadList()};
+$('trSel').onchange=e=>{S.tr=e.target.value;store.set('tr2',S.tr);reload()};
+$('tlSel').onchange=e=>{S.tl=e.target.value;store.set('tl',S.tl);reload()};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.code==='Space'){e.preventDefault();$('playBtn').click()}else if(e.key==='ArrowRight')$('nextBtn').click();else if(e.key==='ArrowLeft')$('prevBtn').click()});
+
+loadList();
+}
+</script>
+</body>
+</html>
