@@ -396,6 +396,7 @@ function onOrient(e){
  $('qTxt').textContent=diff<5?'Vous êtes face à la Qibla ✓':'Tournez-vous jusqu’à ce que la flèche dorée pointe vers le haut';
 }
 function compassFail(why){
+ setTimeout(()=>{if(!qmap&&store.get('loc',null))$('mapBtn').click()},50);
  const q=Math.round(S.qibla);
  $('compassBtn').textContent='Réessayer la boussole';
  $('qTxt').innerHTML=`${esc(why)}<br><b>La Qibla est à ${q}° (${cardOf(q)})</b>. Ouvrez l’application Boussole de votre téléphone et tournez-vous jusqu’à lire ${q}°.`;
@@ -405,7 +406,7 @@ function diag(){
  const el=$('diag');if(!el)return;
  const l=DIAG.last;
  el.textContent=[
-  'Version : 9',
+  'Version : 10',
   'Navigateur : '+navigator.userAgent.replace(/\(.*?\)/,'').trim().slice(0,90),
   'Appareil : '+((navigator.userAgent.match(/\(([^)]*)\)/)||[])[1]||'?').slice(0,60),
   'Page sécurisée (https) : '+(window.isSecureContext?'oui':'non'),
