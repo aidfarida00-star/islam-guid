@@ -684,38 +684,102 @@ const SAY={
 const PRAY=[['Fajr',2,'à voix haute'],['Dhuhr',4,'à voix basse'],['Asr',4,'à voix basse'],['Maghrib',3,'les 2 premières à voix haute'],['Isha',4,'les 2 premières à voix haute']];
 function sayBox(k,extra){
  const s=SAY[k];if(!s)return'';
- return `<div class="say"><div class="ar-txt">${esc(s.ar)}</div>${gLang==='ar'?'':`<div class="tlx">${esc(s.tl)}</div><div>${esc(s.fr)}</div>`}
- <div class="row" style="margin-top:6px"><button class="btn sm" data-speak="${k}">▶ ${T('Écouter','استمع')}</button>${s.n?`<span class="pill" style="--c:var(--teal)">${esc(gLang==='ar'?({'3 fois':'3 مرات','à droite puis à gauche':'يميناً ثم يساراً'}[s.n]||s.n):s.n)}</span>`:''}${s.src&&gLang!=='ar'?`<span class="src">Source : ${esc(s.src)}</span>`:''}</div>${extra||''}</div>`;
+ return `<div class="say"><div class="ar-txt">${esc(s.ar)}</div>${gLang==='ar'?'':`<div class="tlx">${esc(s.tl)}</div><div>${esc(gLang==='fr'?s.fr:((SAYTR[k]||{})[gLang]||s.fr))}</div>`}
+ <div class="row" style="margin-top:6px"><button class="btn sm" data-speak="${k}">▶ ${L('listen')}</button>${s.n?`<span class="pill" style="--c:var(--teal)">${esc(s.n==='3 fois'?L('x3'):s.n==='à droite puis à gauche'?L('rl'):s.n)}</span>`:''}${s.src?`<span class="src">${L('src')} : ${esc(s.src)}</span>`:''}</div>${extra||''}</div>`;
 }
 function quranBox(s,from,to,label){
- return `<div class="say"><div class="ref">${esc(label)}</div><div class="ar-txt" data-qtext="${s}:${from}:${to}">…</div><div class="row" style="margin-top:6px"><button class="btn sm" data-qplay="${s}:${from}:${to}">▶ Écouter la récitation</button></div></div>`;
+ return `<div class="say"><div class="ref">${esc(label)}</div><div class="ar-txt" data-qtext="${s}:${from}:${to}">…</div><div class="row" style="margin-top:6px"><button class="btn sm" data-qplay="${s}:${from}:${to}">▶ ${L('listenq')}</button></div></div>`;
 }
+const LANGS=[['fr','Français'],['ar','العربية'],['en','English'],['es','Español'],['tr','Türkçe'],['id','Indonesia']];
+const I={
+ intent_t:{fr:'L’intention',ar:'النية',en:'The intention',es:'La intención',tr:'Niyet',id:'Niat'},
+ intent_d:{fr:'Debout face à la Qibla, formulez dans votre cœur l’intention de prier {name} ({n} rak‘a). Elle ne se prononce pas à voix haute.',ar:'قف مستقبلاً القبلة، وانوِ بقلبك صلاة {name} ({n}). محل النية القلب ولا يُتلفظ بها.',en:'Standing facing the Qibla, make the intention in your heart to pray {name} ({n} rak‘a). It is not said out loud.',es:'De pie frente a la Qibla, haz en tu corazón la intención de rezar {name} ({n} rak‘a). No se pronuncia en voz alta.',tr:'Kıbleye dönerek ayakta durun ve kalbinizle {name} namazını ({n} rekât) kılmaya niyet edin. Niyet yüksek sesle söylenmez.',id:'Berdiri menghadap kiblat, niatkan dalam hati untuk shalat {name} ({n} rakaat). Niat tidak perlu diucapkan keras.'},
+ takbir_t:{fr:'Takbîr d’ouverture',ar:'تكبيرة الإحرام',en:'Opening takbir',es:'Takbir de apertura',tr:'İftitah tekbiri',id:'Takbiratul ihram'},
+ takbir_d:{fr:'Levez les mains à hauteur des épaules ou des oreilles et dites :',ar:'ارفع يديك حذو منكبيك أو أذنيك وقل:',en:'Raise your hands to the level of your shoulders or ears and say:',es:'Levanta las manos a la altura de los hombros o de las orejas y di:',tr:'Ellerinizi omuz veya kulak hizasına kaldırın ve şöyle deyin:',id:'Angkat kedua tangan sejajar bahu atau telinga, lalu ucapkan:'},
+ rise_t:{fr:'Se relever',ar:'القيام إلى الركعة التالية',en:'Standing up again',es:'Levantarse',tr:'Ayağa kalkmak',id:'Berdiri kembali'},
+ rise_d:{fr:'Relevez-vous en disant « Allâhou akbar » et posez les mains sur la poitrine.',ar:'قم قائلاً «الله أكبر» وضع يديك على صدرك.',en:'Stand up saying “Allahu akbar” and place your hands on your chest.',es:'Levántate diciendo «Allahu akbar» y pon las manos sobre el pecho.',tr:'“Allâhu ekber” diyerek kalkın ve ellerinizi göğsünüze koyun.',id:'Berdirilah sambil mengucapkan “Allahu akbar” dan letakkan tangan di dada.'},
+ fat_t:{fr:'Debout : la Fâtiha',ar:'القيام: قراءة الفاتحة',en:'Standing: Al-Fatiha',es:'De pie: Al-Fatiha',tr:'Kıyam: Fâtiha',id:'Berdiri: Al-Fatihah'},
+ fat_d1:{fr:'Main droite sur la main gauche, sur la poitrine. Vous pouvez dire l’invocation d’ouverture, puis demandez protection et récitez Al-Fâtiha.',ar:'ضع اليد اليمنى على اليسرى على الصدر. يمكنك أن تقول دعاء الاستفتاح، ثم استعذ واقرأ سورة الفاتحة.',en:'Right hand over the left hand, on the chest. You may say the opening supplication, then seek refuge and recite Al-Fatiha.',es:'Mano derecha sobre la izquierda, sobre el pecho. Puedes decir la súplica de apertura, luego pide refugio y recita Al-Fatiha.',tr:'Sağ el sol elin üzerinde, göğüste. Sübhâneke duasını okuyabilir, ardından eûzü çekip Fâtiha’yı okuyun.',id:'Tangan kanan di atas tangan kiri di dada. Anda boleh membaca doa iftitah, lalu ta‘awwudz dan membaca Al-Fatihah.'},
+ fat_d:{fr:'Récitez Al-Fâtiha.',ar:'اقرأ سورة الفاتحة.',en:'Recite Al-Fatiha.',es:'Recita Al-Fatiha.',tr:'Fâtiha’yı okuyun.',id:'Bacalah Al-Fatihah.'},
+ fat_q:{fr:'Sourate Al-Fâtiha (obligatoire à chaque rak‘a)',ar:'سورة الفاتحة (ركن في كل ركعة)',en:'Surah Al-Fatiha (required in every rak‘a)',es:'Sura Al-Fatiha (obligatoria en cada rak‘a)',tr:'Fâtiha suresi (her rekâtta farz)',id:'Surat Al-Fatihah (wajib di setiap rakaat)'},
+ sura_t:{fr:'Une sourate courte',ar:'قراءة سورة قصيرة',en:'A short surah',es:'Una sura corta',tr:'Kısa bir sure',id:'Surat pendek'},
+ sura_d:{fr:'Dans les deux premières rak‘a, récitez ensuite une sourate ou quelques versets, par exemple Al-Ikhlas.',ar:'في الركعتين الأوليين اقرأ بعد الفاتحة سورة أو آيات، مثل سورة الإخلاص.',en:'In the first two rak‘a, then recite a surah or a few verses, for example Al-Ikhlas.',es:'En las dos primeras rak‘a, recita después una sura o algunos versículos, por ejemplo Al-Ijlas.',tr:'İlk iki rekâtta Fâtiha’dan sonra bir sure veya birkaç ayet okuyun, örneğin İhlâs suresi.',id:'Pada dua rakaat pertama, bacalah setelahnya satu surat atau beberapa ayat, misalnya Al-Ikhlas.'},
+ sura_q:{fr:'Sourate Al-Ikhlas',ar:'سورة الإخلاص',en:'Surah Al-Ikhlas',es:'Sura Al-Ijlas',tr:'İhlâs suresi',id:'Surat Al-Ikhlas'},
+ ruku_t:{fr:'L’inclinaison (rukû‘)',ar:'الركوع',en:'Bowing (ruku‘)',es:'La inclinación (ruku‘)',tr:'Rükû',id:'Rukuk'},
+ ruku_d:{fr:'Dites « Allâhou akbar », penchez-vous, mains sur les genoux, dos bien droit, et dites :',ar:'قل «الله أكبر» واركع، ضع يديك على ركبتيك واجعل ظهرك مستوياً، وقل:',en:'Say “Allahu akbar”, bow with your hands on your knees and your back straight, and say:',es:'Di «Allahu akbar», inclínate con las manos en las rodillas y la espalda recta, y di:',tr:'“Allâhu ekber” deyip eğilin, elleriniz dizlerinizde ve sırtınız düz olsun, ve şöyle deyin:',id:'Ucapkan “Allahu akbar”, membungkuk dengan tangan di lutut dan punggung lurus, lalu ucapkan:'},
+ itidal_t:{fr:'Le redressement',ar:'الرفع من الركوع',en:'Rising from bowing',es:'Incorporarse',tr:'Rükûdan doğrulma',id:'I‘tidal'},
+ itidal_d:{fr:'Relevez-vous en disant la première phrase, puis, une fois droit, la seconde :',ar:'ارفع قائلاً الجملة الأولى، فإذا استويت قائماً فقل الثانية:',en:'Rise saying the first phrase, then, once upright, the second:',es:'Incorpórate diciendo la primera frase y, una vez de pie, la segunda:',tr:'Birinci cümleyi söyleyerek doğrulun, dik durunca ikincisini söyleyin:',id:'Bangkitlah sambil mengucapkan kalimat pertama, lalu setelah tegak ucapkan yang kedua:'},
+ suj1_t:{fr:'Première prosternation (sujûd)',ar:'السجدة الأولى',en:'First prostration (sujud)',es:'Primera postración (suyud)',tr:'Birinci secde',id:'Sujud pertama'},
+ suj1_d:{fr:'Dites « Allâhou akbar » et prosternez-vous sur 7 parties : le front avec le nez, les deux mains, les deux genoux et les orteils des deux pieds (Al-Bukhari 812). Dites :',ar:'قل «الله أكبر» واسجد على سبعة أعظم: الجبهة مع الأنف، واليدين، والركبتين، وأطراف القدمين (البخاري 812). وقل:',en:'Say “Allahu akbar” and prostrate on 7 parts: the forehead with the nose, both hands, both knees and the toes of both feet (Al-Bukhari 812). Say:',es:'Di «Allahu akbar» y prostérnate sobre 7 partes: la frente con la nariz, las dos manos, las dos rodillas y los dedos de los dos pies (Al-Bujari 812). Di:',tr:'“Allâhu ekber” deyip 7 uzuv üzerine secde edin: burunla birlikte alın, iki el, iki diz ve iki ayağın parmakları (Buhârî 812). Şöyle deyin:',id:'Ucapkan “Allahu akbar” dan sujud di atas 7 anggota: dahi beserta hidung, kedua tangan, kedua lutut dan ujung jari kedua kaki (Al-Bukhari 812). Ucapkan:'},
+ jalsa_t:{fr:'Assis entre les deux prosternations',ar:'الجلوس بين السجدتين',en:'Sitting between the two prostrations',es:'Sentado entre las dos postraciones',tr:'İki secde arası oturuş',id:'Duduk di antara dua sujud'},
+ jalsa_d:{fr:'Relevez-vous en disant « Allâhou akbar » et asseyez-vous calmement. Dites :',ar:'ارفع رأسك قائلاً «الله أكبر» واجلس مطمئناً، وقل:',en:'Rise saying “Allahu akbar” and sit calmly. Say:',es:'Levántate diciendo «Allahu akbar» y siéntate con calma. Di:',tr:'“Allâhu ekber” diyerek kalkın ve sakince oturun. Şöyle deyin:',id:'Bangkit sambil mengucapkan “Allahu akbar” dan duduklah dengan tenang. Ucapkan:'},
+ suj2_t:{fr:'Deuxième prosternation',ar:'السجدة الثانية',en:'Second prostration',es:'Segunda postración',tr:'İkinci secde',id:'Sujud kedua'},
+ suj2_d:{fr:'Dites « Allâhou akbar » et prosternez-vous de nouveau, comme la première fois :',ar:'قل «الله أكبر» واسجد مرة ثانية كالأولى، وقل:',en:'Say “Allahu akbar” and prostrate again, like the first time:',es:'Di «Allahu akbar» y prostérnate otra vez, como la primera:',tr:'“Allâhu ekber” deyip ilk secde gibi tekrar secde edin:',id:'Ucapkan “Allahu akbar” dan sujud lagi seperti sujud pertama:'},
+ tash1_t:{fr:'Premier tachahhoud',ar:'التشهد الأول',en:'First tashahhud',es:'Primer tashahhud',tr:'İlk oturuş (Tahiyyât)',id:'Tasyahud awal'},
+ tash1_d:{fr:'Après la 2e rak‘a, restez assis et récitez le tachahhoud, puis relevez-vous pour la rak‘a suivante.',ar:'بعد الركعة الثانية اجلس واقرأ التشهد، ثم قم إلى الركعة التالية.',en:'After the 2nd rak‘a, remain seated and recite the tashahhud, then stand up for the next rak‘a.',es:'Después de la 2.ª rak‘a, quédate sentado y recita el tashahhud, luego levántate para la siguiente rak‘a.',tr:'İkinci rekâttan sonra oturup Tahiyyât’ı okuyun, sonra bir sonraki rekât için kalkın.',id:'Setelah rakaat ke-2, tetap duduk dan baca tasyahud, lalu berdiri untuk rakaat berikutnya.'},
+ tashF_t:{fr:'Dernier tachahhoud',ar:'التشهد الأخير',en:'Final tashahhud',es:'Último tashahhud',tr:'Son oturuş (Tahiyyât)',id:'Tasyahud akhir'},
+ tashF_d:{fr:'À la dernière rak‘a, restez assis et récitez le tachahhoud :',ar:'في الركعة الأخيرة اجلس واقرأ التشهد:',en:'In the last rak‘a, remain seated and recite the tashahhud:',es:'En la última rak‘a, quédate sentado y recita el tashahhud:',tr:'Son rekâtta oturun ve Tahiyyât’ı okuyun:',id:'Pada rakaat terakhir, duduklah dan baca tasyahud:'},
+ ibr_t:{fr:'Prière sur le Prophète ﷺ',ar:'الصلاة على النبي ﷺ',en:'Blessings on the Prophet ﷺ',es:'Bendiciones sobre el Profeta ﷺ',tr:'Salli-Bârik duaları',id:'Shalawat atas Nabi ﷺ'},
+ ibr_d:{fr:'Puis la prière sur le Prophète (As-salât al-ibrâhîmiyya) :',ar:'ثم صلِّ على النبي ﷺ بالصلاة الإبراهيمية:',en:'Then the blessings on the Prophet (as-salat al-ibrahimiyya):',es:'Luego las bendiciones sobre el Profeta (as-salat al-ibrahimiyya):',tr:'Ardından Peygamber’e salavat (Salli ve Bârik) okuyun:',id:'Kemudian bershalawat atas Nabi (shalawat Ibrahimiyah):'},
+ salam_t:{fr:'Le salut final (taslîm)',ar:'التسليم',en:'Final salutation (taslim)',es:'El saludo final (taslim)',tr:'Selâm',id:'Salam'},
+ salam_d:{fr:'Tournez la tête à droite en disant le salut, puis à gauche en le répétant. La prière est terminée.',ar:'التفت إلى اليمين قائلاً السلام، ثم إلى اليسار. وبهذا تنتهي الصلاة.',en:'Turn your head to the right saying the salutation, then to the left repeating it. The prayer is complete.',es:'Gira la cabeza a la derecha diciendo el saludo y luego a la izquierda repitiéndolo. La oración ha terminado.',tr:'Selâm vererek başınızı önce sağa, sonra tekrar ederek sola çevirin. Namaz tamamlandı.',id:'Tolehkan kepala ke kanan sambil mengucapkan salam, lalu ke kiri. Shalat selesai.'},
+ after_t:{fr:'Après la prière',ar:'بعد الصلاة',en:'After the prayer',es:'Después de la oración',tr:'Namazdan sonra',id:'Setelah shalat'},
+ after_d:{fr:'Il est recommandé de dire :',ar:'يُستحب أن تقول:',en:'It is recommended to say:',es:'Se recomienda decir:',tr:'Şunları söylemek müstehaptır:',id:'Dianjurkan untuk mengucapkan:'},
+ rak:{fr:'Rak‘a {r} sur {n}',ar:'الركعة {r} من {n}',en:'Rak‘a {r} of {n}',es:'Rak‘a {r} de {n}',tr:'{r}. rekât / {n}',id:'Rakaat {r} dari {n}'},
+ step:{fr:'Étape',ar:'الخطوة',en:'Step',es:'Paso',tr:'Adım',id:'Langkah'},
+ prev:{fr:'‹ Précédent',ar:'السابق',en:'‹ Previous',es:'‹ Anterior',tr:'‹ Önceki',id:'‹ Sebelumnya'},
+ next:{fr:'Suivant ›',ar:'التالي',en:'Next ›',es:'Siguiente ›',tr:'Sonraki ›',id:'Berikutnya ›'},
+ again:{fr:'Recommencer',ar:'من جديد',en:'Start again',es:'Empezar de nuevo',tr:'Baştan başla',id:'Ulangi'},
+ listen:{fr:'Écouter',ar:'استمع',en:'Listen',es:'Escuchar',tr:'Dinle',id:'Dengarkan'},
+ listenq:{fr:'Écouter la récitation',ar:'استمع إلى التلاوة',en:'Listen to the recitation',es:'Escuchar la recitación',tr:'Kıraati dinle',id:'Dengarkan bacaan'},
+ x3:{fr:'3 fois',ar:'3 مرات',en:'3 times',es:'3 veces',tr:'3 kez',id:'3 kali'},
+ rl:{fr:'à droite puis à gauche',ar:'يميناً ثم يساراً',en:'right, then left',es:'derecha y luego izquierda',tr:'önce sağa, sonra sola',id:'kanan lalu kiri'},
+ src:{fr:'Source',ar:'المصدر',en:'Source',es:'Fuente',tr:'Kaynak',id:'Sumber'}
+};
+const SAYTR={
+ takbir:{en:'Allah is the Greatest.',es:'Allah es el más grande.',tr:'Allah en büyüktür.',id:'Allah Maha Besar.'},
+ istiftah:{en:'Glory and praise be to You, O Allah. Blessed is Your name, exalted is Your majesty, and there is no god but You.',es:'Gloria y alabanza a Ti, oh Allah. Bendito sea Tu nombre, exaltada Tu majestad, y no hay más dios que Tú.',tr:'Allah’ım! Seni her türlü noksanlıktan tenzih ederim ve Sana hamd ederim. Adın mübarektir, şanın yücedir, Senden başka ilah yoktur.',id:'Maha Suci Engkau ya Allah, dan dengan memuji-Mu. Maha Berkah nama-Mu, Maha Tinggi keagungan-Mu, dan tiada tuhan selain Engkau.'},
+ taawwudh:{en:'I seek refuge with Allah from the accursed Satan.',es:'Me refugio en Allah de Satanás el maldito.',tr:'Kovulmuş şeytandan Allah’a sığınırım.',id:'Aku berlindung kepada Allah dari setan yang terkutuk.'},
+ amin:{en:'Accept our prayer.',es:'Acepta nuestra súplica.',tr:'Duamızı kabul eyle.',id:'Kabulkanlah doa kami.'},
+ ruku:{en:'Glory be to my Lord, the Most Great.',es:'Gloria a mi Señor, el Grandioso.',tr:'Yüce Rabbimi tüm noksanlıklardan tenzih ederim.',id:'Maha Suci Tuhanku Yang Maha Agung.'},
+ rise:{en:'Allah hears whoever praises Him.',es:'Allah escucha a quien Le alaba.',tr:'Allah, Kendisine hamd edeni işitir.',id:'Allah mendengar orang yang memuji-Nya.'},
+ rabbana:{en:'Our Lord, to You belongs all praise.',es:'Señor nuestro, a Ti la alabanza.',tr:'Rabbimiz, hamd Sana mahsustur.',id:'Wahai Tuhan kami, bagi-Mu segala puji.'},
+ sujud:{en:'Glory be to my Lord, the Most High.',es:'Gloria a mi Señor, el Altísimo.',tr:'En yüce Rabbimi tüm noksanlıklardan tenzih ederim.',id:'Maha Suci Tuhanku Yang Maha Tinggi.'},
+ jalsa:{en:'My Lord, forgive me. My Lord, forgive me.',es:'Señor, perdóname. Señor, perdóname.',tr:'Rabbim beni bağışla, Rabbim beni bağışla.',id:'Ya Tuhanku, ampunilah aku. Ya Tuhanku, ampunilah aku.'},
+ tashahhud:{en:'All greetings, prayers and good deeds belong to Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that there is no god but Allah, and I bear witness that Muhammad is His servant and messenger.',es:'Los saludos, las oraciones y las buenas obras son para Allah. La paz sea contigo, oh Profeta, y la misericordia de Allah y Sus bendiciones. La paz sea con nosotros y con los siervos justos de Allah. Atestiguo que no hay más dios que Allah y atestiguo que Muhammad es Su siervo y Su mensajero.',tr:'Bütün tahiyyeler, dualar ve güzel sözler Allah’a mahsustur. Ey Peygamber! Allah’ın selâmı, rahmeti ve bereketi senin üzerine olsun. Selâm bizim üzerimize ve Allah’ın salih kulları üzerine olsun. Şahitlik ederim ki Allah’tan başka ilah yoktur ve yine şahitlik ederim ki Muhammed O’nun kulu ve elçisidir.',id:'Segala penghormatan, shalawat dan kebaikan hanya milik Allah. Semoga keselamatan tercurah kepadamu wahai Nabi, beserta rahmat Allah dan berkah-Nya. Semoga keselamatan tercurah kepada kami dan hamba-hamba Allah yang saleh. Aku bersaksi bahwa tiada tuhan selain Allah, dan aku bersaksi bahwa Muhammad adalah hamba dan utusan-Nya.'},
+ ibrahim:{en:'O Allah, send prayers upon Muhammad and the family of Muhammad, as You sent prayers upon Abraham and the family of Abraham; You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Abraham and the family of Abraham; You are Praiseworthy, Glorious.',es:'Oh Allah, bendice a Muhammad y a la familia de Muhammad, como bendijiste a Abraham y a la familia de Abraham; Tú eres Digno de alabanza y Glorioso. Oh Allah, colma de bendiciones a Muhammad y a la familia de Muhammad, como lo hiciste con Abraham y la familia de Abraham; Tú eres Digno de alabanza y Glorioso.',tr:'Allah’ım! İbrâhim’e ve âline rahmet ettiğin gibi Muhammed’e ve âline de rahmet et; şüphesiz Sen övülmeye layıksın, şanı yücesin. Allah’ım! İbrâhim’e ve âline bereket verdiğin gibi Muhammed’e ve âline de bereket ver; şüphesiz Sen övülmeye layıksın, şanı yücesin.',id:'Ya Allah, limpahkanlah shalawat kepada Muhammad dan keluarga Muhammad, sebagaimana Engkau limpahkan kepada Ibrahim dan keluarga Ibrahim; sungguh Engkau Maha Terpuji lagi Maha Mulia. Ya Allah, berkahilah Muhammad dan keluarga Muhammad, sebagaimana Engkau berkahi Ibrahim dan keluarga Ibrahim; sungguh Engkau Maha Terpuji lagi Maha Mulia.'},
+ salam:{en:'Peace and the mercy of Allah be upon you.',es:'La paz y la misericordia de Allah sean con vosotros.',tr:'Allah’ın selâmı ve rahmeti üzerinize olsun.',id:'Semoga keselamatan dan rahmat Allah tercurah kepada kalian.'},
+ wudu:{en:'I bear witness that there is no god but Allah alone, without partner, and I bear witness that Muhammad is His servant and messenger.',es:'Atestiguo que no hay más dios que Allah, Único, sin asociado, y atestiguo que Muhammad es Su siervo y Su mensajero.',tr:'Şahitlik ederim ki Allah’tan başka ilah yoktur, O tektir, ortağı yoktur. Ve şahitlik ederim ki Muhammed O’nun kulu ve elçisidir.',id:'Aku bersaksi bahwa tiada tuhan selain Allah semata, tiada sekutu bagi-Nya, dan aku bersaksi bahwa Muhammad adalah hamba dan utusan-Nya.'},
+ istighfar:{en:'I ask Allah for forgiveness.',es:'Pido perdón a Allah.',tr:'Allah’tan bağışlanma dilerim.',id:'Aku memohon ampun kepada Allah.'},
+ tasbih:{en:'Glory be to Allah (33 times), praise be to Allah (33 times), Allah is the Greatest (33 times).',es:'Gloria a Allah (33 veces), alabado sea Allah (33 veces), Allah es el más grande (33 veces).',tr:'Sübhânallah (33 kez), elhamdülillah (33 kez), Allâhu ekber (33 kez).',id:'Maha Suci Allah (33 kali), segala puji bagi Allah (33 kali), Allah Maha Besar (33 kali).'}
+};
+const L=(k,v)=>{let s=(I[k]&&(I[k][gLang]||I[k].fr))||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 let gLang=store.get('glang','fr');
 const T=(f,a)=>gLang==='ar'?a:f;
 const PRAY_AR=['الفجر','الظهر','العصر','المغرب','العشاء'];
 const rakAr=n=>n===2?'ركعتان':n+' ركعات';
 function buildSteps(n,name,ni){
- const st=[],nameAr=PRAY_AR[ni];
- st.push({pose:'stand',t:T('L’intention','النية'),d:T(`Debout face à la Qibla, formulez dans votre cœur l’intention de prier ${name} (${n} rak‘a). Elle ne se prononce pas à voix haute.`,`قف مستقبلاً القبلة، وانوِ بقلبك صلاة ${nameAr} (${rakAr(n)}). محل النية القلب ولا يُتلفظ بها.`)});
+ const st=[],nm=gLang==='ar'?PRAY_AR[ni]:name,nn=gLang==='ar'?rakAr(n):n;
+ st.push({pose:'stand',t:L('intent_t'),d:L('intent_d',{name:nm,n:nn})});
  for(let r=1;r<=n;r++){
-  const R=T(`Rak‘a ${r} sur ${n}`,`الركعة ${r} من ${n}`);
-  if(r===1)st.push({pose:'takbir',r:R,t:T('Takbîr d’ouverture','تكبيرة الإحرام'),d:T('Levez les mains à hauteur des épaules ou des oreilles et dites :','ارفع يديك حذو منكبيك أو أذنيك وقل:'),say:['takbir']});
-  else st.push({pose:'stand',r:R,t:T('Se relever','القيام إلى الركعة التالية'),d:T('Relevez-vous en disant « Allâhou akbar » et posez les mains sur la poitrine.','قم قائلاً «الله أكبر» وضع يديك على صدرك.'),say:['takbir']});
-  st.push({pose:'stand',r:R,t:T('Debout : la Fâtiha','القيام: قراءة الفاتحة'),d:r===1?T('Main droite sur la main gauche, sur la poitrine. Vous pouvez dire l’invocation d’ouverture, puis demandez protection et récitez Al-Fâtiha.','ضع اليد اليمنى على اليسرى على الصدر. يمكنك أن تقول دعاء الاستفتاح، ثم استعذ واقرأ سورة الفاتحة.'):T('Récitez Al-Fâtiha.','اقرأ سورة الفاتحة.'),say:r===1?['istiftah','taawwudh']:[],q:[1,1,7,T('Sourate Al-Fâtiha (obligatoire à chaque rak‘a)','سورة الفاتحة (ركن في كل ركعة)')],after:['amin']});
-  if(r<=2)st.push({pose:'stand',r:R,t:T('Une sourate courte','قراءة سورة قصيرة'),d:T('Dans les deux premières rak‘a, récitez ensuite une sourate ou quelques versets, par exemple Al-Ikhlas.','في الركعتين الأوليين اقرأ بعد الفاتحة سورة أو آيات، مثل سورة الإخلاص.'),q:[112,1,4,T('Sourate Al-Ikhlas','سورة الإخلاص')]});
-  st.push({pose:'ruku',r:R,t:T('L’inclinaison (rukû‘)','الركوع'),d:T('Dites « Allâhou akbar », penchez-vous, mains sur les genoux, dos bien droit, et dites :','قل «الله أكبر» واركع، ضع يديك على ركبتيك واجعل ظهرك مستوياً، وقل:'),say:['ruku']});
-  st.push({pose:'stand',r:R,t:T('Le redressement','الرفع من الركوع'),d:T('Relevez-vous en disant la première phrase, puis, une fois droit, la seconde :','ارفع قائلاً الجملة الأولى، فإذا استويت قائماً فقل الثانية:'),say:['rise','rabbana']});
-  st.push({pose:'sujud',r:R,t:T('Première prosternation (sujûd)','السجدة الأولى'),d:T('Dites « Allâhou akbar » et prosternez-vous sur 7 parties : le front avec le nez, les deux mains, les deux genoux et les orteils des deux pieds (Al-Bukhari 812). Dites :','قل «الله أكبر» واسجد على سبعة أعظم: الجبهة مع الأنف، واليدين، والركبتين، وأطراف القدمين (البخاري 812). وقل:'),say:['sujud']});
-  st.push({pose:'sit',r:R,t:T('Assis entre les deux prosternations','الجلوس بين السجدتين'),d:T('Relevez-vous en disant « Allâhou akbar » et asseyez-vous calmement. Dites :','ارفع رأسك قائلاً «الله أكبر» واجلس مطمئناً، وقل:'),say:['jalsa']});
-  st.push({pose:'sujud',r:R,t:T('Deuxième prosternation','السجدة الثانية'),d:T('Dites « Allâhou akbar » et prosternez-vous de nouveau, comme la première fois :','قل «الله أكبر» واسجد مرة ثانية كالأولى، وقل:'),say:['sujud']});
-  if(r===2&&n>2)st.push({pose:'sit',r:R,t:T('Premier tachahhoud','التشهد الأول'),d:T('Après la 2e rak‘a, restez assis et récitez le tachahhoud, puis relevez-vous pour la rak‘a suivante.','بعد الركعة الثانية اجلس واقرأ التشهد، ثم قم إلى الركعة التالية.'),say:['tashahhud']});
+  const R=L('rak',{r,n});
+  if(r===1)st.push({pose:'takbir',r:R,t:L('takbir_t'),d:L('takbir_d'),say:['takbir']});
+  else st.push({pose:'stand',r:R,t:L('rise_t'),d:L('rise_d'),say:['takbir']});
+  st.push({pose:'stand',r:R,t:L('fat_t'),d:r===1?L('fat_d1'):L('fat_d'),say:r===1?['istiftah','taawwudh']:[],q:[1,1,7,L('fat_q')],after:['amin']});
+  if(r<=2)st.push({pose:'stand',r:R,t:L('sura_t'),d:L('sura_d'),q:[112,1,4,L('sura_q')]});
+  st.push({pose:'ruku',r:R,t:L('ruku_t'),d:L('ruku_d'),say:['ruku']});
+  st.push({pose:'stand',r:R,t:L('itidal_t'),d:L('itidal_d'),say:['rise','rabbana']});
+  st.push({pose:'sujud',r:R,t:L('suj1_t'),d:L('suj1_d'),say:['sujud']});
+  st.push({pose:'sit',r:R,t:L('jalsa_t'),d:L('jalsa_d'),say:['jalsa']});
+  st.push({pose:'sujud',r:R,t:L('suj2_t'),d:L('suj2_d'),say:['sujud']});
+  if(r===2&&n>2)st.push({pose:'sit',r:R,t:L('tash1_t'),d:L('tash1_d'),say:['tashahhud']});
   if(r===n){
-   st.push({pose:'sit',r:R,t:T('Dernier tachahhoud','التشهد الأخير'),d:T('À la dernière rak‘a, restez assis et récitez le tachahhoud :','في الركعة الأخيرة اجلس واقرأ التشهد:'),say:['tashahhud']});
-   st.push({pose:'sit',r:R,t:T('Prière sur le Prophète ﷺ','الصلاة على النبي ﷺ'),d:T('Puis la prière sur le Prophète (As-salât al-ibrâhîmiyya) :','ثم صلِّ على النبي ﷺ بالصلاة الإبراهيمية:'),say:['ibrahim']});
-   st.push({pose:'salam',r:R,t:T('Le salut final (taslîm)','التسليم'),d:T('Tournez la tête à droite en disant le salut, puis à gauche en le répétant. La prière est terminée.','التفت إلى اليمين قائلاً السلام، ثم إلى اليسار. وبهذا تنتهي الصلاة.'),say:['salam']});
+   st.push({pose:'sit',r:R,t:L('tashF_t'),d:L('tashF_d'),say:['tashahhud']});
+   st.push({pose:'sit',r:R,t:L('ibr_t'),d:L('ibr_d'),say:['ibrahim']});
+   st.push({pose:'salam',r:R,t:L('salam_t'),d:L('salam_d'),say:['salam']});
   }
  }
- st.push({pose:'sit',t:T('Après la prière','بعد الصلاة'),d:T('Il est recommandé de dire :','يُستحب أن تقول:'),say:['istighfar','tasbih']});
+ st.push({pose:'sit',t:L('after_t'),d:L('after_d'),say:['istighfar','tasbih']});
  return st;
 }
 const LEARN=[['takbir','Allâhou akbar'],['istiftah','Invocation d’ouverture'],['taawwudh','Demande de protection'],['q','Sourate Al-Fâtiha'],['ruku','Parole du rukû‘'],['rise','Sami‘a llâhou liman hamidah'],['rabbana','Rabbanâ wa laka l-hamd'],['sujud','Parole du sujûd'],['jalsa','Entre les deux prosternations'],['tashahhud','Le tachahhoud'],['ibrahim','La prière sur le Prophète ﷺ'],['salam','Le salut final'],['wudu','Invocation après les ablutions']];
@@ -732,7 +796,7 @@ let gPray=0,gStep=0;
 function renderGuide(){
  const box=$('guideBox');
  box.innerHTML=`
- <div class="card hero"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mode guidé</h3><div class="seg" id="gLangSeg" style="background:rgba(255,255,255,.15);border-color:transparent"><button type="button" data-l="fr" aria-pressed="${gLang==='fr'}" style="color:#fff">Français</button><button type="button" data-l="ar" aria-pressed="${gLang==='ar'}" style="color:#fff;font-family:Amiri,serif;font-size:18px">العربية</button></div></div><p class="muted">Choisissez une prière et suivez chaque étape avec les positions et les paroles. Touchez « العربية » pour suivre le guide entièrement en arabe.</p>
+ <div class="card hero"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mode guidé</h3><select class="field" id="gLangSel" style="width:auto;background:#fff;color:#14302a" aria-label="Langue du guide">${LANGS.map(l=>`<option value="${l[0]}"${l[0]===gLang?' selected':''}>${l[1]}</option>`).join('')}</select></div><p class="muted">Choisissez une prière et suivez chaque étape avec les positions et les paroles. Choisissez la langue du guide : français, arabe, anglais, espagnol, turc ou indonésien.</p>
   <div class="row">${PRAY.map((p,i)=>`<button class="btn${i===gPray?' gold':''}" data-gp="${i}">${p[0]} · ${p[1]}</button>`).join('')}</div></div>
  <div class="card" id="gStep"></div>
  <div class="card"><h3>Apprendre les paroles par cœur</h3><p class="muted" style="margin-top:0">Choisissez une parole, écoutez-la, puis masquez des mots pour vous entraîner à la réciter de mémoire. Touchez un mot caché pour le voir.</p>
@@ -776,7 +840,7 @@ function renderGuide(){
   <li>En cas d’oubli (une prosternation, le premier tachahhoud…), on fait deux prosternations de l’oubli (soujoûd as-sahw) avant ou après le salut.</li>
   <li>Le meilleur moyen d’apprendre reste de prier à la mosquée et de demander à l’imam de vous corriger.</li></ul></details>`;
  box.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{gPray=+b.dataset.gp;gStep=0;renderGuide()});
- $('gLangSeg').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;gLang=b.dataset.l;store.set('glang',gLang);$('gLangSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStep()};
+ $('gLangSel').onchange=e=>{gLang=e.target.value;store.set('glang',gLang);renderStep()};
  $('lrnSel').onchange=()=>{lrnLvl=0;renderLearn()};
  $('lrnLvl').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;lrnLvl=+b.dataset.v;renderLearn()};
  $('lrnPlay').onclick=()=>{const l=LEARN[+$('lrnSel').value];if(l[0]==='q')playQuranRange(1,1,7,$('lrnPlay'));else speakAr(SAY[l[0]].ar,$('lrnPlay'))};
@@ -786,11 +850,11 @@ function renderGuide(){
 function renderStep(){
  const p=PRAY[gPray],steps=buildSteps(p[1],p[0],gPray);gStep=Math.max(0,Math.min(gStep,steps.length-1));const s=steps[gStep];
  const el=$('gStep');el.dir=gLang==='ar'?'rtl':'ltr';el.classList.toggle('arui',gLang==='ar');
- el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="ref">${esc(gLang==='ar'?PRAY_AR[gPray]:p[0])}${s.r?' · '+esc(s.r):''}</span><span class="muted">${T('Étape','الخطوة')} ${gStep+1} / ${steps.length}</span></div>
+ el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="ref">${esc(gLang==='ar'?PRAY_AR[gPray]:p[0])}${s.r?' · '+esc(s.r):''}</span><span class="muted">${L('step')} ${gStep+1} / ${steps.length}</span></div>
   <div class="bar" style="margin:8px 0 12px"><i style="width:${(gStep+1)/steps.length*100}%"></i></div>
   <div class="stepgrid">${svgPose(s.pose)}<div><h3 style="margin:0 0 6px">${esc(s.t)}</h3><p style="margin:0">${esc(s.d)}</p></div></div>
   ${(s.say||[]).map(k=>sayBox(k)).join('')}${s.q?quranBox(s.q[0],s.q[1],s.q[2],s.q[3]):''}${(s.after||[]).map(k=>sayBox(k)).join('')}
-  <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" id="gPrev"${gStep===0?' disabled':''}>${T('‹ Précédent','السابق')}</button><button class="btn gold" id="gNext">${gStep===steps.length-1?T('Recommencer','من جديد'):T('Suivant ›','التالي')}</button></div>`;
+  <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" id="gPrev"${gStep===0?' disabled':''}>${L('prev')}</button><button class="btn gold" id="gNext">${gStep===steps.length-1?L('again'):L('next')}</button></div>`;
  $('gPrev').onclick=()=>{gStep--;renderStep();el.scrollIntoView({block:'start'})};
  $('gNext').onclick=()=>{gStep=gStep===steps.length-1?0:gStep+1;renderStep();el.scrollIntoView({block:'start'})};
  fillQuran(el);
