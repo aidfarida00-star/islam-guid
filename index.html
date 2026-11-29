@@ -223,6 +223,16 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
  nav.tabs a{padding:8px 12px;font-size:14px}
 }
 
+.say{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--bg);border-inline-start:4px solid var(--gold)}
+.say .tlx{font-style:italic;color:var(--teal);margin:2px 0 4px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.4}
+.stepgrid{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
+.pose{width:110px;height:110px;color:var(--teal);background:var(--bg);border-radius:16px;padding:6px}
+details.card summary{cursor:pointer;font-size:17px;min-height:32px}
+details.card[open] summary{margin-bottom:8px}
+ol.steps li,details.card li{margin-bottom:6px}
+@media(max-width:420px){.stepgrid{grid-template-columns:84px minmax(0,1fr)}.pose{width:84px;height:84px}}
 /* Palettes au choix */
 :root[data-pal=nuit]{--grad:linear-gradient(135deg,#0a1a30 0%,#16365f 50%,#1f4e89 100%);--deep:#0a1a30;--teal:#1f4e89;--bg:#f1f4f9;--line:#d8e0ec;--ink:#13213a;--muted:#56627a;--sh1:rgba(10,26,48,.07);--sh2:rgba(10,26,48,.3);--adk:#7fb0ff}
 :root[data-pal=bordeaux]{--grad:linear-gradient(135deg,#3d0b19 0%,#7a1c33 50%,#a3324d 100%);--deep:#3d0b19;--teal:#8a2440;--bg:#faf3f2;--line:#ecd9d8;--ink:#2e1418;--muted:#6e5558;--sh1:rgba(61,11,25,.07);--sh2:rgba(61,11,25,.3);--adk:#f39ab0}
@@ -246,6 +256,7 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
 <nav class="tabs" id="tabs" aria-label="Sections">
   <a href="#accueil" data-v="accueil">Accueil</a>
   <a href="#coran" data-v="coran">Coran</a>
+  <a href="#salat" data-v="salat">Apprendre la prière</a>
   <a href="#priere" data-v="priere">Prière et Qibla</a>
   <a href="#calendrier" data-v="calendrier">Calendrier</a>
   <a href="#recherche" data-v="recherche">Recherche</a>
@@ -266,6 +277,8 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
       <main id="main"><div class="reader" id="reader"><div class="state">Choisissez une sourate dans la liste pour commencer la lecture.</div></div></main>
     </div>
   </section>
+
+  <section class="view" id="v-salat"><div class="page"><h2 class="t">Apprendre la prière</h2><div id="guideBox"></div></div></section>
 
   <section class="view" id="v-priere"><div class="page">
     <h2 class="t">Horaires de prière et Qibla</h2>

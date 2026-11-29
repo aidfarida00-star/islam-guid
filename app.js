@@ -37,7 +37,7 @@ async function getFile(key){
 }
 
 /* ---------- Navigation par onglets ---------- */
-const VIEWS=['accueil','coran','priere','calendrier','recherche','favoris','khatma','adhkar'];
+const VIEWS=['accueil','coran','salat','priere','calendrier','recherche','favoris','khatma','adhkar'];
 let curView='';
 function show(v){
  if(!VIEWS.includes(v))v='accueil';
@@ -53,6 +53,7 @@ function show(v){
  if(v==='khatma')renderKhatma();
  if(v==='adhkar')renderAdhkar();
  if(v==='calendrier')renderCal();
+ if(v==='salat')renderGuide();
 }
 function go(v){if(location.hash==='#'+v)show(v);else location.hash=v}
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
@@ -518,6 +519,7 @@ async function renderHome(){
    <div class="card"><h3>Reprendre la lecture</h3>${last&&S.surahs[last.s-1]?`<p class="muted">${esc(S.surahs[last.s-1].tname)}, verset ${+last.a}</p><button class="btn green" id="hResume">Continuer</button>`:'<p class="muted">Commencez par Al-Fatiha.</p><button class="btn green" id="hStart">Ouvrir le Coran</button>'}</div>
    <div class="card"><h3>Ma khatma</h3>${k?`<div class="bar"><i style="width:${k.pct}%"></i></div><p class="muted">${k.pct.toLocaleString('fr-FR')} % lu${k.perDay?` · objectif : ${k.perDay} versets aujourd’hui`:''}</p>`:'<p class="muted">Chargement…</p>'}<button class="btn" id="hKhatma">Voir ma progression</button></div>
    <div class="card"><h3>${h<15?'Adhkar du matin':'Adhkar du soir'}</h3><p class="muted">Les invocations authentiques, avec compteur.</p><button class="btn" id="hAdhkar">Commencer</button></div>
+   <div class="card"><h3>Apprendre la prière</h3><p class="muted">Ablutions, positions et paroles, étape par étape.</p><button class="btn" id="hSalat">Commencer</button></div>
    <div class="card"><h3>Mémoriser</h3><p class="muted">Répétez un verset plusieurs fois et masquez le texte pour réviser.</p><button class="btn" id="hMemo">Choisir une sourate</button></div>
   </div>`;
  $('hVotd').onclick=()=>openSurah(vs,va);
@@ -526,6 +528,7 @@ async function renderHome(){
  if($('hStart'))$('hStart').onclick=()=>openSurah(1);
  $('hKhatma').onclick=()=>go('khatma');
  $('hCal').onclick=()=>go('calendrier');
+ $('hSalat').onclick=()=>go('salat');
  $('hAdhkar').onclick=()=>{adhMode=h<15?'matin':'soir';go('adhkar')};
  $('hMemo').onclick=()=>{S.memo.on=true;saveMemo();document.body.classList.remove('reading');go('coran')};
 }
@@ -649,6 +652,154 @@ function eventReminder(){
  showToast(`<b>Rappel</b> ${esc(txt)}`);
  if(store.get('notif',false))notify('Rappel du calendrier',txt);
 }
+
+
+/* ---------- Apprendre la prière ---------- */
+const POSE={
+ stand:'<circle cx="50" cy="14" r="7"/><path d="M50 21v37M50 58l-6 34M50 58l6 34M50 31l10 8-16 3"/>',
+ takbir:'<circle cx="50" cy="14" r="7"/><path d="M50 21v37M50 58l-6 34M50 58l6 34M50 29l-16 2v-16M50 29l16 2v-16"/>',
+ ruku:'<circle cx="21" cy="50" r="7"/><path d="M28 52h32M60 52v40M33 52l25 18"/>',
+ sujud:'<circle cx="24" cy="86" r="6"/><path d="M82 92H58M58 92l6-26M64 66L31 83M38 80l-8 12"/>',
+ sit:'<circle cx="40" cy="32" r="7"/><path d="M40 39v45M40 84l32 8M72 92H34M40 50l22 30"/>',
+ salam:'<circle cx="40" cy="32" r="7"/><path d="M40 39v45M40 84l32 8M72 92H34M40 50l22 30M52 24l14-4m-5-4l5 4-4 5"/>'
+};
+const svgPose=k=>`<svg class="pose" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${POSE[k]}</g></svg>`;
+const SAY={
+ takbir:{ar:'اللَّهُ أَكْبَرُ',tl:'Allâhou akbar',fr:'Allah est le plus grand.'},
+ istiftah:{ar:'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ',tl:'Soubhânaka Allâhoumma wa bi hamdika, wa tabâraka smouka, wa ta‘âlâ jaddouka, wa lâ ilâha ghayrouk',fr:'Gloire et louange à Toi, ô Allah. Béni soit Ton nom, élevée soit Ta majesté, il n’y a pas de divinité en dehors de Toi.',src:'Abou Dawoud 775, At-Tirmidhi 243 (facultatif)'},
+ taawwudh:{ar:'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',tl:'A‘oûdhou billâhi mina ch-chaytâni r-rajîm',fr:'Je cherche la protection d’Allah contre Satan le maudit.'},
+ amin:{ar:'آمِين',tl:'Âmîn',fr:'Exauce-nous.'},
+ ruku:{ar:'سُبْحَانَ رَبِّيَ الْعَظِيمِ',tl:'Soubhâna rabbiya l-‘adhîm',fr:'Gloire à mon Seigneur, le Très Grand.',n:'3 fois',src:'Muslim 772, Abou Dawoud 869'},
+ rise:{ar:'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ',tl:'Sami‘a llâhou liman hamidah',fr:'Allah entend celui qui Le loue.',src:'Al-Bukhari 789'},
+ rabbana:{ar:'رَبَّنَا وَلَكَ الْحَمْدُ',tl:'Rabbanâ wa laka l-hamd',fr:'Notre Seigneur, à Toi la louange.',src:'Al-Bukhari 789'},
+ sujud:{ar:'سُبْحَانَ رَبِّيَ الْأَعْلَى',tl:'Soubhâna rabbiya l-a‘lâ',fr:'Gloire à mon Seigneur, le Très Haut.',n:'3 fois',src:'Muslim 772, Abou Dawoud 869'},
+ jalsa:{ar:'رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي',tl:'Rabbi ghfir lî, rabbi ghfir lî',fr:'Seigneur, pardonne-moi. Seigneur, pardonne-moi.',src:'Abou Dawoud 874, Ibn Mâjah 897'},
+ tashahhud:{ar:'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',tl:'At-tahiyyâtou lillâhi wa s-salawâtou wa t-tayyibât. As-salâmou ‘alayka ayyouha n-nabiyyou wa rahmatou llâhi wa barakâtouh. As-salâmou ‘alaynâ wa ‘alâ ‘ibâdi llâhi s-sâlihîn. Ach-hadou an lâ ilâha illa llâh, wa ach-hadou anna Mouhammadan ‘abdouhou wa rasoûlouh',fr:'Les salutations sont à Allah, ainsi que les prières et les bonnes œuvres. Que la paix soit sur toi, ô Prophète, ainsi que la miséricorde d’Allah et Ses bénédictions. Que la paix soit sur nous et sur les pieux serviteurs d’Allah. J’atteste qu’il n’y a de divinité qu’Allah et j’atteste que Muhammad est Son serviteur et Son messager.',src:'Al-Bukhari 831, Muslim 402 (rapporté par Ibn Mas‘oud)'},
+ ibrahim:{ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',tl:'Allâhoumma salli ‘alâ Mouhammadin wa ‘alâ âli Mouhammad, kamâ sallayta ‘alâ Ibrâhîma wa ‘alâ âli Ibrâhîm, innaka hamîdoun majîd. Allâhoumma bârik ‘alâ Mouhammadin wa ‘alâ âli Mouhammad, kamâ bârakta ‘alâ Ibrâhîma wa ‘alâ âli Ibrâhîm, innaka hamîdoun majîd',fr:'Ô Allah, prie sur Muhammad et sur la famille de Muhammad, comme Tu as prié sur Abraham et sur la famille d’Abraham, Tu es certes Digne de louange et de gloire. Ô Allah, bénis Muhammad et la famille de Muhammad, comme Tu as béni Abraham et la famille d’Abraham, Tu es certes Digne de louange et de gloire.',src:'Al-Bukhari 3370'},
+ salam:{ar:'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',tl:'As-salâmou ‘alaykoum wa rahmatou llâh',fr:'Que la paix et la miséricorde d’Allah soient sur vous.',n:'à droite puis à gauche',src:'Muslim 582, Abou Dawoud 996'},
+ wudu:{ar:'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',tl:'Ach-hadou an lâ ilâha illa llâhou wahdahou lâ charîka lah, wa ach-hadou anna Mouhammadan ‘abdouhou wa rasoûlouh',fr:'J’atteste qu’il n’y a de divinité qu’Allah, Seul, sans associé, et j’atteste que Muhammad est Son serviteur et Son messager.',src:'Muslim 234'},
+ istighfar:{ar:'أَسْتَغْفِرُ اللَّهَ',tl:'Astaghfirou llâh',fr:'Je demande pardon à Allah.',n:'3 fois',src:'Muslim 591'},
+ tasbih:{ar:'سُبْحَانَ اللَّهِ ، الْحَمْدُ لِلَّهِ ، اللَّهُ أَكْبَرُ',tl:'Soubhâna llâh (33 fois), al-hamdou lillâh (33 fois), Allâhou akbar (33 fois)',fr:'Gloire à Allah, louange à Allah, Allah est le plus grand.',src:'Muslim 597'}
+};
+const PRAY=[['Fajr',2,'à voix haute'],['Dhuhr',4,'à voix basse'],['Asr',4,'à voix basse'],['Maghrib',3,'les 2 premières à voix haute'],['Isha',4,'les 2 premières à voix haute']];
+function sayBox(k,extra){
+ const s=SAY[k];if(!s)return'';
+ return `<div class="say"><div class="ar-txt">${esc(s.ar)}</div><div class="tlx">${esc(s.tl)}</div><div>${esc(s.fr)}</div>
+ <div class="row" style="margin-top:6px"><button class="btn sm" data-speak="${k}">▶ Écouter</button>${s.n?`<span class="pill" style="--c:var(--teal)">${esc(s.n)}</span>`:''}${s.src?`<span class="src">Source : ${esc(s.src)}</span>`:''}</div>${extra||''}</div>`;
+}
+function quranBox(s,from,to,label){
+ return `<div class="say"><div class="ref">${esc(label)}</div><div class="ar-txt" data-qtext="${s}:${from}:${to}">…</div><div class="row" style="margin-top:6px"><button class="btn sm" data-qplay="${s}:${from}:${to}">▶ Écouter la récitation</button></div></div>`;
+}
+function buildSteps(n,name){
+ const st=[];
+ st.push({pose:'stand',t:'L’intention',d:`Debout face à la Qibla, formulez dans votre cœur l’intention de prier ${name} (${n} rak‘a). Elle ne se prononce pas à voix haute.`});
+ for(let r=1;r<=n;r++){
+  const R=`Rak‘a ${r} sur ${n}`;
+  if(r===1)st.push({pose:'takbir',r:R,t:'Takbîr d’ouverture',d:'Levez les mains à hauteur des épaules ou des oreilles et dites :',say:['takbir']});
+  else st.push({pose:'stand',r:R,t:'Se relever',d:'Relevez-vous en disant « Allâhou akbar » et posez les mains sur la poitrine.',say:['takbir']});
+  st.push({pose:'stand',r:R,t:'Debout : la Fâtiha',d:(r===1?'Main droite sur la main gauche, sur la poitrine. Vous pouvez dire l’invocation d’ouverture, puis demandez protection et récitez Al-Fâtiha.':'Récitez Al-Fâtiha.')+(r<=2?' ':' ')+'',say:r===1?['istiftah','taawwudh']:[],q:[1,1,7,'Sourate Al-Fâtiha (obligatoire à chaque rak‘a)'],after:['amin']});
+  if(r<=2)st.push({pose:'stand',r:R,t:'Une sourate courte',d:'Dans les deux premières rak‘a, récitez ensuite une sourate ou quelques versets, par exemple Al-Ikhlas.',q:[112,1,4,'Sourate Al-Ikhlas']});
+  st.push({pose:'ruku',r:R,t:'L’inclinaison (rukû‘)',d:'Dites « Allâhou akbar », penchez-vous, mains sur les genoux, dos bien droit, et dites :',say:['ruku']});
+  st.push({pose:'stand',r:R,t:'Le redressement',d:'Relevez-vous en disant la première phrase, puis, une fois droit, la seconde :',say:['rise','rabbana']});
+  st.push({pose:'sujud',r:R,t:'Première prosternation (sujûd)',d:'Dites « Allâhou akbar » et prosternez-vous sur 7 parties : le front avec le nez, les deux mains, les deux genoux et les orteils des deux pieds (Al-Bukhari 812). Dites :',say:['sujud']});
+  st.push({pose:'sit',r:R,t:'Assis entre les deux prosternations',d:'Relevez-vous en disant « Allâhou akbar » et asseyez-vous calmement. Dites :',say:['jalsa']});
+  st.push({pose:'sujud',r:R,t:'Deuxième prosternation',d:'Dites « Allâhou akbar » et prosternez-vous de nouveau, comme la première fois :',say:['sujud']});
+  if(r===2&&n>2)st.push({pose:'sit',r:R,t:'Premier tachahhoud',d:'Après la 2e rak‘a, restez assis et récitez le tachahhoud, puis relevez-vous pour la rak‘a suivante.',say:['tashahhud']});
+  if(r===n){
+   st.push({pose:'sit',r:R,t:'Dernier tachahhoud',d:'À la dernière rak‘a, restez assis et récitez le tachahhoud :',say:['tashahhud']});
+   st.push({pose:'sit',r:R,t:'Prière sur le Prophète ﷺ',d:'Puis la prière sur le Prophète (As-salât al-ibrâhîmiyya) :',say:['ibrahim']});
+   st.push({pose:'salam',r:R,t:'Le salut final (taslîm)',d:'Tournez la tête à droite en disant le salut, puis à gauche en le répétant. La prière est terminée.',say:['salam']});
+  }
+ }
+ st.push({pose:'sit',t:'Après la prière',d:'Il est recommandé de dire :',say:['istighfar','tasbih']});
+ return st;
+}
+let gPray=0,gStep=0;
+function renderGuide(){
+ const box=$('guideBox');
+ box.innerHTML=`
+ <div class="card hero"><h3 style="margin-top:0">Mode guidé</h3><p class="muted" style="margin-top:0">Choisissez une prière et suivez chaque étape avec les positions et les paroles.</p>
+  <div class="row">${PRAY.map((p,i)=>`<button class="btn${i===gPray?' gold':''}" data-gp="${i}">${p[0]} · ${p[1]}</button>`).join('')}</div></div>
+ <div class="card" id="gStep"></div>
+ <details class="card"><summary><b>1. Avant de prier : les conditions</b></summary>
+  <ul><li>Être en état de pureté : avoir fait les ablutions (woudou), ou le bain rituel (ghousl) après les rapports intimes, les menstrues ou les lochies.</li>
+  <li>Avoir le corps, les vêtements et le lieu de prière propres.</li>
+  <li>Couvrir le corps : pour l’homme, au minimum du nombril aux genoux ; pour la femme, tout le corps sauf le visage et les mains.</li>
+  <li>Que l’heure de la prière soit entrée (voir l’onglet Prière et Qibla).</li>
+  <li>Se tourner vers la Qibla (direction de la Kaaba).</li>
+  <li>Avoir l’intention, dans le cœur, de faire cette prière précise.</li></ul></details>
+ <details class="card"><summary><b>2. Les ablutions (woudou) étape par étape</b></summary>
+  <ol class="steps">
+   <li>Avoir l’intention de faire les ablutions, puis dire « Bismillâh » (au nom d’Allah).</li>
+   <li>Laver les deux mains jusqu’aux poignets, 3 fois.</li>
+   <li>Se rincer la bouche, 3 fois.</li>
+   <li>Aspirer de l’eau par le nez puis la rejeter, 3 fois.</li>
+   <li>Laver le visage, du haut du front au menton et d’une oreille à l’autre, 3 fois.</li>
+   <li>Laver le bras droit jusqu’au coude inclus, puis le gauche, 3 fois chacun.</li>
+   <li>Passer les mains mouillées sur la tête, du front vers la nuque puis retour, 1 fois.</li>
+   <li>Essuyer les oreilles : l’intérieur avec les index, l’arrière avec les pouces, 1 fois.</li>
+   <li>Laver le pied droit jusqu’aux chevilles incluses, puis le gauche, 3 fois chacun, en passant entre les orteils.</li>
+  </ol>
+  <p>Après les ablutions, il est recommandé de dire :</p>${sayBox('wudu')}
+  <p class="src">Description des ablutions du Prophète ﷺ : Al-Bukhari 159, Muslim 226. Laver une fois chaque membre est valide, trois fois est la sunna.</p>
+  <p><b>Ce qui annule les ablutions :</b> passer les besoins naturels, les gaz, un sommeil profond, la perte de conscience.</p></details>
+ <details class="card"><summary><b>3. Les 5 prières et leurs rak‘a</b></summary>
+  <table style="width:100%;border-collapse:collapse;margin-top:8px"><thead><tr><th style="text-align:left">Prière</th><th style="text-align:right">Rak‘a</th><th style="text-align:left;padding-left:12px">Récitation</th></tr></thead><tbody>
+  ${PRAY.map(p=>`<tr style="border-top:1px solid var(--line)"><td style="padding:8px 0">${p[0]}</td><td style="text-align:right">${p[1]}</td><td style="padding-left:12px">${p[2]}</td></tr>`).join('')}</tbody></table>
+  <p class="src">« À voix haute » concerne la Fâtiha et la sourate, surtout quand on dirige la prière. Les paroles du rukû‘, du sujûd et du tachahhoud se disent toujours à voix basse.</p></details>
+ <details class="card"><summary><b>4. Toutes les paroles de la prière</b></summary>
+  <h4>Takbîr</h4>${sayBox('takbir')}<h4>Invocation d’ouverture</h4>${sayBox('istiftah')}<h4>Demande de protection</h4>${sayBox('taawwudh')}
+  ${quranBox(1,1,7,'Sourate Al-Fâtiha')}<h4>Rukû‘</h4>${sayBox('ruku')}<h4>Redressement</h4>${sayBox('rise')}${sayBox('rabbana')}
+  <h4>Sujûd</h4>${sayBox('sujud')}<h4>Assis entre les prosternations</h4>${sayBox('jalsa')}<h4>Tachahhoud</h4>${sayBox('tashahhud')}
+  <h4>Prière sur le Prophète ﷺ</h4>${sayBox('ibrahim')}<h4>Salut final</h4>${sayBox('salam')}</details>
+ <details class="card"><summary><b>5. Bon à savoir</b></summary>
+  <ul><li>Certains gestes varient selon les écoles (par exemple les malikites gardent souvent les bras le long du corps, et la façon de lever les mains diffère). Toutes ces façons s’appuient sur des preuves ; suivez ce qu’on vous a enseigné.</li>
+  <li>Si vous ne connaissez pas encore la Fâtiha par cœur, apprenez-la en priorité avec le mode mémorisation de l’onglet Coran.</li>
+  <li>En cas d’oubli (une prosternation, le premier tachahhoud…), on fait deux prosternations de l’oubli (soujoûd as-sahw) avant ou après le salut.</li>
+  <li>Le meilleur moyen d’apprendre reste de prier à la mosquée et de demander à l’imam de vous corriger.</li></ul></details>`;
+ box.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{gPray=+b.dataset.gp;gStep=0;renderGuide()});
+ renderStep();fillQuran(box);
+}
+function renderStep(){
+ const p=PRAY[gPray],steps=buildSteps(p[1],p[0]);gStep=Math.max(0,Math.min(gStep,steps.length-1));const s=steps[gStep];
+ const el=$('gStep');
+ el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="ref">${esc(p[0])}${s.r?' · '+esc(s.r):''}</span><span class="muted">Étape ${gStep+1} / ${steps.length}</span></div>
+  <div class="bar" style="margin:8px 0 12px"><i style="width:${(gStep+1)/steps.length*100}%"></i></div>
+  <div class="stepgrid">${svgPose(s.pose)}<div><h3 style="margin:0 0 6px">${esc(s.t)}</h3><p style="margin:0">${esc(s.d)}</p></div></div>
+  ${(s.say||[]).map(k=>sayBox(k)).join('')}${s.q?quranBox(s.q[0],s.q[1],s.q[2],s.q[3]):''}${(s.after||[]).map(k=>sayBox(k)).join('')}
+  <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" id="gPrev"${gStep===0?' disabled':''}>‹ Précédent</button><button class="btn gold" id="gNext">${gStep===steps.length-1?'Recommencer':'Suivant ›'}</button></div>`;
+ $('gPrev').onclick=()=>{gStep--;renderStep();el.scrollIntoView({block:'start'})};
+ $('gNext').onclick=()=>{gStep=gStep===steps.length-1?0:gStep+1;renderStep();el.scrollIntoView({block:'start'})};
+ fillQuran(el);
+}
+async function fillQuran(root){
+ const els=root.querySelectorAll('[data-qtext]');if(!els.length)return;
+ let d;try{d=await getFile('fr')}catch(e){return}
+ els.forEach(x=>{const [s,a,b]=x.dataset.qtext.split(':').map(Number);x.textContent=(s!==1?BASMALA+' ':'')+d[s-1].verses.slice(a-1,b).map((v,i)=>v.text+' ﴿'+(a+i)+'﴾').join(' ')});
+}
+/* Audio du guide : récitation pour le Coran, voix du téléphone pour les invocations */
+let gAudio=null;
+function speakAr(text,btn){
+ if(!('speechSynthesis' in window)){btn.textContent='Audio indisponible';return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.8;
+ const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;else{btn.textContent='Pas de voix arabe sur ce téléphone';return}
+ speechSynthesis.speak(u);
+}
+function playQuranRange(s,a,b,btn){
+ stop();if(gAudio){gAudio.pause();gAudio=null}
+ const r=RECITERS.find(x=>x[0]===S.reciter)||RECITERS[0];const off=S.offsets[s-1]||0;let i=a;
+ const p3=n=>String(n).padStart(3,'0');
+ const el=new Audio();gAudio=el;el.playbackRate=+S.speed;
+ const next=alt=>{if(i>b||gAudio!==el){btn.textContent='▶ Écouter la récitation';return}btn.textContent='■ Verset '+i;
+  el.src=alt?`https://everyayah.com/data/${r[3]}/${p3(s)}${p3(i)}.mp3`:`https://cdn.islamic.network/quran/audio/${r[2]}/${r[0]}/${off+i}.mp3`;
+  el.play().catch(()=>{if(!alt)next(true);else btn.textContent='Audio indisponible'})};
+ el.onended=()=>{i++;next()};next();
+}
+$('guideBox').addEventListener('click',e=>{
+ const sp=e.target.closest('[data-speak]');if(sp){speakAr(SAY[sp.dataset.speak].ar,sp);return}
+ const qp=e.target.closest('[data-qplay]');if(qp){if(gAudio&&qp.textContent.startsWith('■')){gAudio.pause();gAudio=null;qp.textContent='▶ Écouter la récitation';return}const [s,a,b]=qp.dataset.qplay.split(':').map(Number);playQuranRange(s,a,b,qp)}
+});
+try{speechSynthesis.getVoices()}catch(e){}
 
 /* ---------- Palettes ---------- */
 const PALS=[['nuit','Bleu nuit','#16365f'],['bordeaux','Bordeaux','#7a1c33'],['violet','Violet','#4b2c91'],['sable','Sable','#8f6a3e'],['noir','Noir et or','#1f2024'],['emeraude','Émeraude','#0b7a5f']];
