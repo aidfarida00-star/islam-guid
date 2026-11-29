@@ -6,6 +6,7 @@
 <title>Lire et écouter le Coran</title>
 <meta name="theme-color" content="#064e3b">
 <link rel="manifest" href="manifest.json">
+<script>try{document.documentElement.dataset.pal=JSON.parse(localStorage.getItem("coran.pal"))||"nuit"}catch(e){document.documentElement.dataset.pal="nuit"}</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -103,18 +104,18 @@ dialog h3{margin:0 0 4px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071c18;--paper:#0d2a24;--ink:#e9f3ef;--muted:#9cbcb3;--line:#1c4239;--teal:#34c79f;--gold:#f0c35a;--hi:#3a3216}}
 :root[data-theme=dark]{--bg:#071c18;--paper:#0d2a24;--ink:#e9f3ef;--muted:#9cbcb3;--line:#1c4239;--teal:#34c79f;--gold:#f0c35a;--hi:#3a3216}
 body{background:var(--bg) var(--star);background-size:56px}
-header.top{background:var(--star),var(--grad);background-size:56px,auto;box-shadow:0 2px 12px rgba(6,78,59,.35)}
+header.top{background:var(--star),var(--grad);background-size:56px,auto;box-shadow:0 2px 12px var(--sh2,rgba(6,78,59,.35))}
 header.top .ar{color:#f6d47a}
 .iconbtn{border-color:rgba(246,212,122,.6)}
 aside{background:var(--paper)}
 #list button[aria-current=true]{background:var(--hi);box-shadow:inset 4px 0 var(--gold)}
 .num{background:var(--goldgrad);border:0;color:#3b2a05;font-weight:600;box-shadow:0 2px 6px rgba(201,149,43,.35)}
-.shead{background:var(--star),var(--grad);background-size:56px,auto;border:0;color:#fff;box-shadow:0 10px 30px rgba(6,78,59,.3)}
+.shead{background:var(--star),var(--grad);background-size:56px,auto;border:0;color:#fff;box-shadow:0 10px 30px var(--sh2,rgba(6,78,59,.3))}
 .shead .sar{color:#f6d47a}.shead p{color:rgba(255,255,255,.8)}
 .shead .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
 .shead .chip.primary{background:var(--goldgrad);border:0;color:#3b2a05;font-weight:600}
 .basmala{color:var(--teal);text-shadow:0 1px 0 rgba(201,149,43,.25)}
-.ayah{background:var(--paper);border:1px solid var(--line);margin-bottom:12px;box-shadow:0 2px 10px rgba(6,78,59,.06)}
+.ayah{background:var(--paper);border:1px solid var(--line);margin-bottom:12px;box-shadow:0 2px 10px var(--sh1,rgba(6,78,59,.06))}
 .ayah.playing{background:linear-gradient(135deg,#fff6dc,#ffe9a8);border-color:var(--gold);box-shadow:0 6px 20px rgba(201,149,43,.3)}
 :root[data-theme=dark] .ayah.playing{background:linear-gradient(135deg,#3a3216,#4a3c12)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ayah.playing{background:linear-gradient(135deg,#3a3216,#4a3c12)}}
@@ -140,7 +141,7 @@ footer.player option{color:#14302a}
 html,body{height:100%}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 header.top{flex:none;padding-top:max(12px,env(safe-area-inset-top))}
-nav.tabs{flex:none;display:flex;gap:4px;overflow-x:auto;padding:6px max(2vw,8px);background:#064e3b;scrollbar-width:none}
+nav.tabs{flex:none;display:flex;gap:4px;overflow-x:auto;padding:6px max(2vw,8px);background:var(--deep,#064e3b);scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs a{flex:none;color:rgba(255,255,255,.82);text-decoration:none;padding:8px 14px;border-radius:999px;font-size:15px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
 nav.tabs a svg{width:18px;height:18px;fill:currentColor}
@@ -154,7 +155,7 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
 #toast{bottom:150px}
 .page{max-width:900px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .page h2.t{font-size:26px;margin:4px 0 14px;line-height:1.15}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(6,78,59,.06)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px var(--sh1,rgba(6,78,59,.06))}
 .card h3{margin:0 0 8px;font-size:18px}
 .hero{background:var(--star),var(--grad);background-size:56px,auto;color:#fff;border:0}
 .hero .muted{color:rgba(255,255,255,.8)}
@@ -221,6 +222,19 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
  aside,main{height:100%}
  nav.tabs a{padding:8px 12px;font-size:14px}
 }
+
+/* Palettes au choix */
+:root[data-pal=nuit]{--grad:linear-gradient(135deg,#0a1a30 0%,#16365f 50%,#1f4e89 100%);--deep:#0a1a30;--teal:#1f4e89;--bg:#f1f4f9;--line:#d8e0ec;--ink:#13213a;--muted:#56627a;--sh1:rgba(10,26,48,.07);--sh2:rgba(10,26,48,.3);--adk:#7fb0ff}
+:root[data-pal=bordeaux]{--grad:linear-gradient(135deg,#3d0b19 0%,#7a1c33 50%,#a3324d 100%);--deep:#3d0b19;--teal:#8a2440;--bg:#faf3f2;--line:#ecd9d8;--ink:#2e1418;--muted:#6e5558;--sh1:rgba(61,11,25,.07);--sh2:rgba(61,11,25,.3);--adk:#f39ab0}
+:root[data-pal=violet]{--grad:linear-gradient(135deg,#24144a 0%,#4b2c91 50%,#6b46c1 100%);--deep:#24144a;--teal:#5b3aa8;--bg:#f5f2fb;--line:#e1d9f2;--ink:#221838;--muted:#625a78;--sh1:rgba(36,20,74,.07);--sh2:rgba(36,20,74,.3);--adk:#bba4ff}
+:root[data-pal=sable]{--grad:linear-gradient(135deg,#57391f 0%,#8f6a3e 50%,#b48a56 100%);--deep:#57391f;--teal:#7a5530;--bg:#faf6ef;--line:#ecdfcb;--ink:#2f2418;--muted:#6f6151;--sh1:rgba(87,57,31,.07);--sh2:rgba(87,57,31,.3);--adk:#e6bd86}
+:root[data-pal=noir]{--grad:linear-gradient(135deg,#0d0d0f 0%,#1f2024 50%,#34363c 100%);--deep:#0d0d0f;--teal:#2c2e33;--bg:#f4f4f2;--line:#dddcd7;--ink:#17181b;--muted:#5f6066;--sh1:rgba(0,0,0,.07);--sh2:rgba(0,0,0,.3);--adk:#e8c56a}
+@media(prefers-color-scheme:dark){:root[data-pal]:not([data-pal=emeraude]):not([data-theme=light]){--bg:#121418;--paper:#1b1e24;--ink:#ece9e2;--muted:#a3a7b0;--line:#2c3038;--teal:var(--adk);--hi:#3a3216}}
+:root[data-theme=dark][data-pal]:not([data-pal=emeraude]){--bg:#121418;--paper:#1b1e24;--ink:#ece9e2;--muted:#a3a7b0;--line:#2c3038;--teal:var(--adk);--hi:#3a3216}
+.pals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.pals button{border:2px solid transparent;border-radius:12px;padding:6px;background:var(--bg);font-size:13px;display:grid;gap:4px;justify-items:center;min-height:64px}
+.pals button i{width:100%;height:28px;border-radius:8px;display:block}
+.pals button[aria-pressed=true]{border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -324,6 +338,8 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
 
 <dialog id="settings">
   <h3>Réglages</h3>
+  <label>Couleurs de l'application</label>
+  <div class="pals" id="pals"></div>
   <label for="trSel">Traduction</label>
   <select id="trSel">
     <option value="fr">Français (Hamidullah)</option>

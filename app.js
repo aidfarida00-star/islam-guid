@@ -650,6 +650,13 @@ function eventReminder(){
  if(store.get('notif',false))notify('Rappel du calendrier',txt);
 }
 
+/* ---------- Palettes ---------- */
+const PALS=[['nuit','Bleu nuit','#16365f'],['bordeaux','Bordeaux','#7a1c33'],['violet','Violet','#4b2c91'],['sable','Sable','#8f6a3e'],['noir','Noir et or','#1f2024'],['emeraude','Émeraude','#0b7a5f']];
+function setPal(p){document.documentElement.dataset.pal=p;store.set('pal',p);const m=document.querySelector('meta[name=theme-color]');const c=PALS.find(x=>x[0]===p);if(m&&c)m.content=c[2];renderPals()}
+function renderPals(){const cur=document.documentElement.dataset.pal||'nuit';$('pals').innerHTML=PALS.map(p=>`<button type="button" data-p="${p[0]}" aria-pressed="${p[0]===cur}"><i style="background:linear-gradient(135deg,${p[2]},${p[2]}cc);box-shadow:inset 0 -6px 0 #c9952b"></i>${p[1]}</button>`).join('')}
+$('pals').onclick=e=>{const b=e.target.closest('[data-p]');if(b)setPal(b.dataset.p)};
+setPal(store.get('pal','nuit'));
+
 /* ---------- Démarrage ---------- */
 show(location.hash.slice(1)||'accueil');
 loadList();
