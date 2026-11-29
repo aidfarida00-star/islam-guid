@@ -1054,7 +1054,7 @@ async function shareVerse(s,a){
  x.fillStyle='#ffffff';x.textAlign='center';x.direction='rtl';x.font=`${size}px Amiri, serif`;arL.forEach(l=>{x.fillText(l,W/2,y);y+=size*1.9});
  x.direction='ltr';x.fillStyle='rgba(255,255,255,.85)';x.font=`${trSize}px Inter, sans-serif`;y+=10;trL.forEach(l=>{x.fillText(l,W/2,y);y+=trSize*1.45});
  x.fillStyle='#e8be5a';x.font='600 30px Inter, sans-serif';x.fillText(`${c.transliteration} · ${s}:${a}`,W/2,H-150);
- x.fillStyle='rgba(255,255,255,.6)';x.font='24px Inter, sans-serif';x.fillText('Nour El Islam · نور الإسلام',W/2,H-100);
+ x.fillStyle='rgba(255,255,255,.6)';x.font='24px Inter, sans-serif';x.fillText('L’Aube de l’Islam · فجر الإسلام',W/2,H-100);
  cv.toBlob(async b=>{
   const file=new File([b],`verset-${s}-${a}.png`,{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Verset du Coran',text:`${c.transliteration} ${s}:${a}`});return}}catch(e){if(e&&e.name==='AbortError')return}
