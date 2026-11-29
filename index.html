@@ -116,6 +116,10 @@ aside{background:var(--paper)}
 .marker{background:var(--goldgrad);border:0;color:#3b2a05;font-weight:600}
 .arow button{border-color:var(--line);color:var(--teal)}
 .arow button:hover{background:var(--teal);color:#fff}
+.arow button.tf{background:var(--goldgrad);border:0;color:#3b2a05;font-weight:600}
+.tafsir{margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--bg);border-inline-start:4px solid var(--gold);font-size:calc(15.5px*var(--fs,1));line-height:1.7}
+.tafsir p{margin:0 0 10px}.tafsir .src{font-size:13px;color:var(--muted);margin:8px 0 0}
+.tafsir .src a{color:var(--teal)}
 footer.player{background:var(--grad);border-top:2px solid #f6d47a;color:#fff}
 .pinfo span{color:rgba(255,255,255,.75)}
 .pbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
@@ -265,16 +269,49 @@ function renderReader(){
   ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>`:''}
   ${S.ayahs.map((a,i)=>`<article class="ayah" id="a${i}"><div class="ar">${esc(a.ar)}<span class="marker">${a.n}</span></div>
    ${a.tl?`<div class="tl">${esc(a.tl)}</div>`:''}${a.tr?`<div class="tr">${a.n}. ${esc(a.tr)}</div>`:''}
-   <div class="arow"><button data-play="${i}">▶ Écouter</button><button data-mark="${i}">Marque-page</button></div></article>`).join('')}`;
+   <div class="arow"><button data-play="${i}">▶ Écouter</button><button data-mark="${i}">Marque-page</button><button class="tf" data-tf="${i}" aria-expanded="false">Explication</button></div><div class="tafsir" id="tf${i}" hidden></div></article>`).join('')}`;
  $('playAll').onclick=()=>playAt(0);
  if($('prevS'))$('prevS').onclick=()=>openSurah(s.number-1);
  if($('nextS'))$('nextS').onclick=()=>openSurah(s.number+1);
 }
 $('reader').addEventListener('click',e=>{
  const p=e.target.closest('[data-play]');if(p)return playAt(+p.dataset.play);
+ const t=e.target.closest('[data-tf]');if(t)return toggleTafsir(+t.dataset.tf,t);
  const m=e.target.closest('[data-mark]');if(m){store.set('last',{s:S.cur.number,a:+m.dataset.mark+1});m.textContent='✓ Enregistré';setTimeout(()=>{m.textContent='Marque-page'},1500)}
 });
 
+const TF={};
+async function frTafsir(s){
+ if(TF['fr'+s])return TF['fr'+s];
+ const r=await fetch(`https://quranenc.com/api/v1/translation/sura/french_mokhtasar/${s}`);if(!r.ok)throw new Error(r.status);
+ const j=await r.json();const m={};(j.result||[]).forEach(x=>{m[+x.aya]=x.translation});
+ if(!Object.keys(m).length)throw new Error('vide');return TF['fr'+s]=m;
+}
+async function enTafsir(s,a){
+ const r=await fetch(`https://api.quran.com/api/v4/tafsirs/169/by_ayah/${s}:${a}`);if(!r.ok)throw new Error(r.status);
+ const j=await r.json();const html=j.tafsir&&j.tafsir.text;if(!html)throw new Error('vide');
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const parts=[...doc.body.querySelectorAll('p,h2,h3')].map(n=>n.textContent.trim()).filter(Boolean);
+ return parts.length?parts:[doc.body.textContent.trim()];
+}
+const links=(s,a)=>`<p class="src">Lire aussi sur <a href="https://quranenc.com/fr/browse/french_mokhtasar/${s}#${a}" target="_blank" rel="noopener">QuranEnc (français)</a> ou <a href="https://quran.com/${s}:${a}/tafsirs" target="_blank" rel="noopener">quran.com</a>.</p>`;
+async function toggleTafsir(i,btn){
+ const box=$('tf'+i);
+ if(!box.hidden){box.hidden=true;btn.setAttribute('aria-expanded','false');btn.textContent='Explication';return}
+ box.hidden=false;btn.setAttribute('aria-expanded','true');btn.textContent='Masquer';
+ if(box.dataset.done)return;
+ const s=S.cur.number,a=S.ayahs[i].n;
+ box.innerHTML='<p>Chargement de l’explication…</p>';
+ try{const m=await frTafsir(s);const t=m[a];if(!t)throw new Error('absent');
+  box.innerHTML=String(t).split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')+`<p class="src">Source : Al-Mukhtasar, explication abrégée du Coran (Centre Tafsir), traduction française, via QuranEnc.</p>`;
+  box.dataset.done=1;return;
+ }catch(e){}
+ try{const parts=await enTafsir(s,a);
+  box.innerHTML=`<p class="src" style="margin-top:0">Explication française indisponible, voici le tafsir d'Ibn Kathir (abrégé, en anglais) :</p>`+parts.map(x=>`<p>${esc(x)}</p>`).join('')+`<p class="src">Source : Tafsir Ibn Kathir (abrégé), via quran.com.</p>`;
+  box.dataset.done=1;return;
+ }catch(e){}
+ box.innerHTML='<p>Impossible de charger l’explication ici (connexion ou page qui bloque Internet).</p>'+links(s,a);
+}
 function highlight(scroll){
  document.querySelectorAll('.ayah.playing').forEach(x=>x.classList.remove('playing'));
  const el=$('a'+S.idx);if(el){el.classList.add('playing');if(scroll)el.scrollIntoView({block:'center'})}
