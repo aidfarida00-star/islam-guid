@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lire et écouter le Coran</title>
-<meta name="theme-color" content="#0f4c5c">
+<meta name="theme-color" content="#064e3b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -89,6 +89,41 @@ dialog h3{margin:0 0 4px}
  .pinfo{display:none}
  #reciterTop{max-width:150px}
 }
+
+/* Thème coloré : émeraude, turquoise et or, motif d'étoile à 8 branches */
+:root{--bg:#eef6f2;--paper:#ffffff;--ink:#14302a;--muted:#4f6b64;--line:#d5e6df;--teal:#0b7a5f;--gold:#c9952b;--hi:#fff1cc;
+--grad:linear-gradient(135deg,#064e3b 0%,#0b7a5f 45%,#0e9f8a 100%);--goldgrad:linear-gradient(135deg,#f6d47a,#c9952b);
+--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23f6d47a' stroke-opacity='.22' stroke-width='1.2'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071c18;--paper:#0d2a24;--ink:#e9f3ef;--muted:#9cbcb3;--line:#1c4239;--teal:#34c79f;--gold:#f0c35a;--hi:#3a3216}}
+:root[data-theme=dark]{--bg:#071c18;--paper:#0d2a24;--ink:#e9f3ef;--muted:#9cbcb3;--line:#1c4239;--teal:#34c79f;--gold:#f0c35a;--hi:#3a3216}
+body{background:var(--bg) var(--star);background-size:56px}
+header.top{background:var(--star),var(--grad);background-size:56px,auto;box-shadow:0 2px 12px rgba(6,78,59,.35)}
+header.top .ar{color:#f6d47a}
+.iconbtn{border-color:rgba(246,212,122,.6)}
+aside{background:var(--paper)}
+#list button[aria-current=true]{background:var(--hi);box-shadow:inset 4px 0 var(--gold)}
+.num{background:var(--goldgrad);border:0;color:#3b2a05;font-weight:600;box-shadow:0 2px 6px rgba(201,149,43,.35)}
+.shead{background:var(--star),var(--grad);background-size:56px,auto;border:0;color:#fff;box-shadow:0 10px 30px rgba(6,78,59,.3)}
+.shead .sar{color:#f6d47a}.shead p{color:rgba(255,255,255,.8)}
+.shead .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.shead .chip.primary{background:var(--goldgrad);border:0;color:#3b2a05;font-weight:600}
+.basmala{color:var(--teal);text-shadow:0 1px 0 rgba(201,149,43,.25)}
+.ayah{background:var(--paper);border:1px solid var(--line);margin-bottom:12px;box-shadow:0 2px 10px rgba(6,78,59,.06)}
+.ayah.playing{background:linear-gradient(135deg,#fff6dc,#ffe9a8);border-color:var(--gold);box-shadow:0 6px 20px rgba(201,149,43,.3)}
+:root[data-theme=dark] .ayah.playing{background:linear-gradient(135deg,#3a3216,#4a3c12)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ayah.playing{background:linear-gradient(135deg,#3a3216,#4a3c12)}}
+.ayah .ar{color:var(--ink)}
+.marker{background:var(--goldgrad);border:0;color:#3b2a05;font-weight:600}
+.arow button{border-color:var(--line);color:var(--teal)}
+.arow button:hover{background:var(--teal);color:#fff}
+footer.player{background:var(--grad);border-top:2px solid #f6d47a;color:#fff}
+.pinfo span{color:rgba(255,255,255,.75)}
+.pbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.pbtn.main{background:var(--goldgrad);border:0;color:#3b2a05;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.pbtn[aria-pressed=true]{border-color:#f6d47a;color:#f6d47a}
+footer.player select{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+footer.player option{color:#14302a}
+.chip.primary{background:var(--teal);border-color:var(--teal)}
 @media(prefers-reduced-motion:reduce){main{scroll-behavior:auto}.ayah{transition:none}}
 </style>
 </head>
