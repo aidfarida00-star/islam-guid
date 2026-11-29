@@ -684,43 +684,61 @@ const SAY={
 const PRAY=[['Fajr',2,'à voix haute'],['Dhuhr',4,'à voix basse'],['Asr',4,'à voix basse'],['Maghrib',3,'les 2 premières à voix haute'],['Isha',4,'les 2 premières à voix haute']];
 function sayBox(k,extra){
  const s=SAY[k];if(!s)return'';
- return `<div class="say"><div class="ar-txt">${esc(s.ar)}</div><div class="tlx">${esc(s.tl)}</div><div>${esc(s.fr)}</div>
- <div class="row" style="margin-top:6px"><button class="btn sm" data-speak="${k}">▶ Écouter</button>${s.n?`<span class="pill" style="--c:var(--teal)">${esc(s.n)}</span>`:''}${s.src?`<span class="src">Source : ${esc(s.src)}</span>`:''}</div>${extra||''}</div>`;
+ return `<div class="say"><div class="ar-txt">${esc(s.ar)}</div>${gLang==='ar'?'':`<div class="tlx">${esc(s.tl)}</div><div>${esc(s.fr)}</div>`}
+ <div class="row" style="margin-top:6px"><button class="btn sm" data-speak="${k}">▶ ${T('Écouter','استمع')}</button>${s.n?`<span class="pill" style="--c:var(--teal)">${esc(gLang==='ar'?({'3 fois':'3 مرات','à droite puis à gauche':'يميناً ثم يساراً'}[s.n]||s.n):s.n)}</span>`:''}${s.src&&gLang!=='ar'?`<span class="src">Source : ${esc(s.src)}</span>`:''}</div>${extra||''}</div>`;
 }
 function quranBox(s,from,to,label){
  return `<div class="say"><div class="ref">${esc(label)}</div><div class="ar-txt" data-qtext="${s}:${from}:${to}">…</div><div class="row" style="margin-top:6px"><button class="btn sm" data-qplay="${s}:${from}:${to}">▶ Écouter la récitation</button></div></div>`;
 }
-function buildSteps(n,name){
- const st=[];
- st.push({pose:'stand',t:'L’intention',d:`Debout face à la Qibla, formulez dans votre cœur l’intention de prier ${name} (${n} rak‘a). Elle ne se prononce pas à voix haute.`});
+let gLang=store.get('glang','fr');
+const T=(f,a)=>gLang==='ar'?a:f;
+const PRAY_AR=['الفجر','الظهر','العصر','المغرب','العشاء'];
+const rakAr=n=>n===2?'ركعتان':n+' ركعات';
+function buildSteps(n,name,ni){
+ const st=[],nameAr=PRAY_AR[ni];
+ st.push({pose:'stand',t:T('L’intention','النية'),d:T(`Debout face à la Qibla, formulez dans votre cœur l’intention de prier ${name} (${n} rak‘a). Elle ne se prononce pas à voix haute.`,`قف مستقبلاً القبلة، وانوِ بقلبك صلاة ${nameAr} (${rakAr(n)}). محل النية القلب ولا يُتلفظ بها.`)});
  for(let r=1;r<=n;r++){
-  const R=`Rak‘a ${r} sur ${n}`;
-  if(r===1)st.push({pose:'takbir',r:R,t:'Takbîr d’ouverture',d:'Levez les mains à hauteur des épaules ou des oreilles et dites :',say:['takbir']});
-  else st.push({pose:'stand',r:R,t:'Se relever',d:'Relevez-vous en disant « Allâhou akbar » et posez les mains sur la poitrine.',say:['takbir']});
-  st.push({pose:'stand',r:R,t:'Debout : la Fâtiha',d:(r===1?'Main droite sur la main gauche, sur la poitrine. Vous pouvez dire l’invocation d’ouverture, puis demandez protection et récitez Al-Fâtiha.':'Récitez Al-Fâtiha.')+(r<=2?' ':' ')+'',say:r===1?['istiftah','taawwudh']:[],q:[1,1,7,'Sourate Al-Fâtiha (obligatoire à chaque rak‘a)'],after:['amin']});
-  if(r<=2)st.push({pose:'stand',r:R,t:'Une sourate courte',d:'Dans les deux premières rak‘a, récitez ensuite une sourate ou quelques versets, par exemple Al-Ikhlas.',q:[112,1,4,'Sourate Al-Ikhlas']});
-  st.push({pose:'ruku',r:R,t:'L’inclinaison (rukû‘)',d:'Dites « Allâhou akbar », penchez-vous, mains sur les genoux, dos bien droit, et dites :',say:['ruku']});
-  st.push({pose:'stand',r:R,t:'Le redressement',d:'Relevez-vous en disant la première phrase, puis, une fois droit, la seconde :',say:['rise','rabbana']});
-  st.push({pose:'sujud',r:R,t:'Première prosternation (sujûd)',d:'Dites « Allâhou akbar » et prosternez-vous sur 7 parties : le front avec le nez, les deux mains, les deux genoux et les orteils des deux pieds (Al-Bukhari 812). Dites :',say:['sujud']});
-  st.push({pose:'sit',r:R,t:'Assis entre les deux prosternations',d:'Relevez-vous en disant « Allâhou akbar » et asseyez-vous calmement. Dites :',say:['jalsa']});
-  st.push({pose:'sujud',r:R,t:'Deuxième prosternation',d:'Dites « Allâhou akbar » et prosternez-vous de nouveau, comme la première fois :',say:['sujud']});
-  if(r===2&&n>2)st.push({pose:'sit',r:R,t:'Premier tachahhoud',d:'Après la 2e rak‘a, restez assis et récitez le tachahhoud, puis relevez-vous pour la rak‘a suivante.',say:['tashahhud']});
+  const R=T(`Rak‘a ${r} sur ${n}`,`الركعة ${r} من ${n}`);
+  if(r===1)st.push({pose:'takbir',r:R,t:T('Takbîr d’ouverture','تكبيرة الإحرام'),d:T('Levez les mains à hauteur des épaules ou des oreilles et dites :','ارفع يديك حذو منكبيك أو أذنيك وقل:'),say:['takbir']});
+  else st.push({pose:'stand',r:R,t:T('Se relever','القيام إلى الركعة التالية'),d:T('Relevez-vous en disant « Allâhou akbar » et posez les mains sur la poitrine.','قم قائلاً «الله أكبر» وضع يديك على صدرك.'),say:['takbir']});
+  st.push({pose:'stand',r:R,t:T('Debout : la Fâtiha','القيام: قراءة الفاتحة'),d:r===1?T('Main droite sur la main gauche, sur la poitrine. Vous pouvez dire l’invocation d’ouverture, puis demandez protection et récitez Al-Fâtiha.','ضع اليد اليمنى على اليسرى على الصدر. يمكنك أن تقول دعاء الاستفتاح، ثم استعذ واقرأ سورة الفاتحة.'):T('Récitez Al-Fâtiha.','اقرأ سورة الفاتحة.'),say:r===1?['istiftah','taawwudh']:[],q:[1,1,7,T('Sourate Al-Fâtiha (obligatoire à chaque rak‘a)','سورة الفاتحة (ركن في كل ركعة)')],after:['amin']});
+  if(r<=2)st.push({pose:'stand',r:R,t:T('Une sourate courte','قراءة سورة قصيرة'),d:T('Dans les deux premières rak‘a, récitez ensuite une sourate ou quelques versets, par exemple Al-Ikhlas.','في الركعتين الأوليين اقرأ بعد الفاتحة سورة أو آيات، مثل سورة الإخلاص.'),q:[112,1,4,T('Sourate Al-Ikhlas','سورة الإخلاص')]});
+  st.push({pose:'ruku',r:R,t:T('L’inclinaison (rukû‘)','الركوع'),d:T('Dites « Allâhou akbar », penchez-vous, mains sur les genoux, dos bien droit, et dites :','قل «الله أكبر» واركع، ضع يديك على ركبتيك واجعل ظهرك مستوياً، وقل:'),say:['ruku']});
+  st.push({pose:'stand',r:R,t:T('Le redressement','الرفع من الركوع'),d:T('Relevez-vous en disant la première phrase, puis, une fois droit, la seconde :','ارفع قائلاً الجملة الأولى، فإذا استويت قائماً فقل الثانية:'),say:['rise','rabbana']});
+  st.push({pose:'sujud',r:R,t:T('Première prosternation (sujûd)','السجدة الأولى'),d:T('Dites « Allâhou akbar » et prosternez-vous sur 7 parties : le front avec le nez, les deux mains, les deux genoux et les orteils des deux pieds (Al-Bukhari 812). Dites :','قل «الله أكبر» واسجد على سبعة أعظم: الجبهة مع الأنف، واليدين، والركبتين، وأطراف القدمين (البخاري 812). وقل:'),say:['sujud']});
+  st.push({pose:'sit',r:R,t:T('Assis entre les deux prosternations','الجلوس بين السجدتين'),d:T('Relevez-vous en disant « Allâhou akbar » et asseyez-vous calmement. Dites :','ارفع رأسك قائلاً «الله أكبر» واجلس مطمئناً، وقل:'),say:['jalsa']});
+  st.push({pose:'sujud',r:R,t:T('Deuxième prosternation','السجدة الثانية'),d:T('Dites « Allâhou akbar » et prosternez-vous de nouveau, comme la première fois :','قل «الله أكبر» واسجد مرة ثانية كالأولى، وقل:'),say:['sujud']});
+  if(r===2&&n>2)st.push({pose:'sit',r:R,t:T('Premier tachahhoud','التشهد الأول'),d:T('Après la 2e rak‘a, restez assis et récitez le tachahhoud, puis relevez-vous pour la rak‘a suivante.','بعد الركعة الثانية اجلس واقرأ التشهد، ثم قم إلى الركعة التالية.'),say:['tashahhud']});
   if(r===n){
-   st.push({pose:'sit',r:R,t:'Dernier tachahhoud',d:'À la dernière rak‘a, restez assis et récitez le tachahhoud :',say:['tashahhud']});
-   st.push({pose:'sit',r:R,t:'Prière sur le Prophète ﷺ',d:'Puis la prière sur le Prophète (As-salât al-ibrâhîmiyya) :',say:['ibrahim']});
-   st.push({pose:'salam',r:R,t:'Le salut final (taslîm)',d:'Tournez la tête à droite en disant le salut, puis à gauche en le répétant. La prière est terminée.',say:['salam']});
+   st.push({pose:'sit',r:R,t:T('Dernier tachahhoud','التشهد الأخير'),d:T('À la dernière rak‘a, restez assis et récitez le tachahhoud :','في الركعة الأخيرة اجلس واقرأ التشهد:'),say:['tashahhud']});
+   st.push({pose:'sit',r:R,t:T('Prière sur le Prophète ﷺ','الصلاة على النبي ﷺ'),d:T('Puis la prière sur le Prophète (As-salât al-ibrâhîmiyya) :','ثم صلِّ على النبي ﷺ بالصلاة الإبراهيمية:'),say:['ibrahim']});
+   st.push({pose:'salam',r:R,t:T('Le salut final (taslîm)','التسليم'),d:T('Tournez la tête à droite en disant le salut, puis à gauche en le répétant. La prière est terminée.','التفت إلى اليمين قائلاً السلام، ثم إلى اليسار. وبهذا تنتهي الصلاة.'),say:['salam']});
   }
  }
- st.push({pose:'sit',t:'Après la prière',d:'Il est recommandé de dire :',say:['istighfar','tasbih']});
+ st.push({pose:'sit',t:T('Après la prière','بعد الصلاة'),d:T('Il est recommandé de dire :','يُستحب أن تقول:'),say:['istighfar','tasbih']});
  return st;
 }
+const LEARN=[['takbir','Allâhou akbar'],['istiftah','Invocation d’ouverture'],['taawwudh','Demande de protection'],['q','Sourate Al-Fâtiha'],['ruku','Parole du rukû‘'],['rise','Sami‘a llâhou liman hamidah'],['rabbana','Rabbanâ wa laka l-hamd'],['sujud','Parole du sujûd'],['jalsa','Entre les deux prosternations'],['tashahhud','Le tachahhoud'],['ibrahim','La prière sur le Prophète ﷺ'],['salam','Le salut final'],['wudu','Invocation après les ablutions']];
+let lrnLvl=0;
+async function renderLearn(){
+ const l=LEARN[+$('lrnSel').value];let ar,tl='',fr='';
+ if(l[0]==='q'){try{const d=await getFile('fr');ar=d[0].verses.map(v=>v.text).join(' ۝ ');fr=''}catch(e){ar=''}}else{const s=SAY[l[0]];ar=s.ar;tl=s.tl;fr=s.fr}
+ $('lrnLvl').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===lrnLvl));
+ const words=ar.split(/\s+/).filter(Boolean);
+ $('lrnBox').innerHTML=`<div class="words" dir="rtl">${words.map((w,i)=>{const hide=w==='۝'?false:lrnLvl===2||(lrnLvl===1&&i%3===1);return `<span class="w${hide?' hid':''}">${esc(w)}</span>`}).join(' ')}</div>${tl&&lrnLvl===0?`<p class="tlx" style="font-style:italic;color:var(--teal)">${esc(tl)}</p>`:''}${fr?`<p class="muted">${esc(fr)}</p>`:''}`;
+}
+document.addEventListener('click',e=>{const w=e.target.closest('#lrnBox .w.hid');if(w)w.classList.add('shown')});
 let gPray=0,gStep=0;
 function renderGuide(){
  const box=$('guideBox');
  box.innerHTML=`
- <div class="card hero"><h3 style="margin-top:0">Mode guidé</h3><p class="muted" style="margin-top:0">Choisissez une prière et suivez chaque étape avec les positions et les paroles.</p>
+ <div class="card hero"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mode guidé</h3><div class="seg" id="gLangSeg" style="background:rgba(255,255,255,.15);border-color:transparent"><button type="button" data-l="fr" aria-pressed="${gLang==='fr'}" style="color:#fff">Français</button><button type="button" data-l="ar" aria-pressed="${gLang==='ar'}" style="color:#fff;font-family:Amiri,serif;font-size:18px">العربية</button></div></div><p class="muted">Choisissez une prière et suivez chaque étape avec les positions et les paroles. Touchez « العربية » pour suivre le guide entièrement en arabe.</p>
   <div class="row">${PRAY.map((p,i)=>`<button class="btn${i===gPray?' gold':''}" data-gp="${i}">${p[0]} · ${p[1]}</button>`).join('')}</div></div>
  <div class="card" id="gStep"></div>
+ <div class="card"><h3>Apprendre les paroles par cœur</h3><p class="muted" style="margin-top:0">Choisissez une parole, écoutez-la, puis masquez des mots pour vous entraîner à la réciter de mémoire. Touchez un mot caché pour le voir.</p>
+  <select class="field" id="lrnSel" style="margin-bottom:10px">${LEARN.map((l,i)=>`<option value="${i}">${esc(l[1])}</option>`).join('')}</select>
+  <div class="row" style="margin-bottom:10px"><div class="seg" id="lrnLvl"><button type="button" data-v="0" aria-pressed="true">Tout voir</button><button type="button" data-v="1" aria-pressed="false">Cacher un peu</button><button type="button" data-v="2" aria-pressed="false">Tout cacher</button></div><button class="btn sm" id="lrnPlay">▶ Écouter</button></div>
+  <div id="lrnBox"></div></div>
  <details class="card"><summary><b>1. Avant de prier : les conditions</b></summary>
   <ul><li>Être en état de pureté : avoir fait les ablutions (woudou), ou le bain rituel (ghousl) après les rapports intimes, les menstrues ou les lochies.</li>
   <li>Avoir le corps, les vêtements et le lieu de prière propres.</li>
@@ -758,16 +776,21 @@ function renderGuide(){
   <li>En cas d’oubli (une prosternation, le premier tachahhoud…), on fait deux prosternations de l’oubli (soujoûd as-sahw) avant ou après le salut.</li>
   <li>Le meilleur moyen d’apprendre reste de prier à la mosquée et de demander à l’imam de vous corriger.</li></ul></details>`;
  box.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{gPray=+b.dataset.gp;gStep=0;renderGuide()});
+ $('gLangSeg').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;gLang=b.dataset.l;store.set('glang',gLang);$('gLangSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStep()};
+ $('lrnSel').onchange=()=>{lrnLvl=0;renderLearn()};
+ $('lrnLvl').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;lrnLvl=+b.dataset.v;renderLearn()};
+ $('lrnPlay').onclick=()=>{const l=LEARN[+$('lrnSel').value];if(l[0]==='q')playQuranRange(1,1,7,$('lrnPlay'));else speakAr(SAY[l[0]].ar,$('lrnPlay'))};
+ renderLearn();
  renderStep();fillQuran(box);
 }
 function renderStep(){
- const p=PRAY[gPray],steps=buildSteps(p[1],p[0]);gStep=Math.max(0,Math.min(gStep,steps.length-1));const s=steps[gStep];
- const el=$('gStep');
- el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="ref">${esc(p[0])}${s.r?' · '+esc(s.r):''}</span><span class="muted">Étape ${gStep+1} / ${steps.length}</span></div>
+ const p=PRAY[gPray],steps=buildSteps(p[1],p[0],gPray);gStep=Math.max(0,Math.min(gStep,steps.length-1));const s=steps[gStep];
+ const el=$('gStep');el.dir=gLang==='ar'?'rtl':'ltr';el.classList.toggle('arui',gLang==='ar');
+ el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="ref">${esc(gLang==='ar'?PRAY_AR[gPray]:p[0])}${s.r?' · '+esc(s.r):''}</span><span class="muted">${T('Étape','الخطوة')} ${gStep+1} / ${steps.length}</span></div>
   <div class="bar" style="margin:8px 0 12px"><i style="width:${(gStep+1)/steps.length*100}%"></i></div>
   <div class="stepgrid">${svgPose(s.pose)}<div><h3 style="margin:0 0 6px">${esc(s.t)}</h3><p style="margin:0">${esc(s.d)}</p></div></div>
   ${(s.say||[]).map(k=>sayBox(k)).join('')}${s.q?quranBox(s.q[0],s.q[1],s.q[2],s.q[3]):''}${(s.after||[]).map(k=>sayBox(k)).join('')}
-  <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" id="gPrev"${gStep===0?' disabled':''}>‹ Précédent</button><button class="btn gold" id="gNext">${gStep===steps.length-1?'Recommencer':'Suivant ›'}</button></div>`;
+  <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" id="gPrev"${gStep===0?' disabled':''}>${T('‹ Précédent','السابق')}</button><button class="btn gold" id="gNext">${gStep===steps.length-1?T('Recommencer','من جديد'):T('Suivant ›','التالي')}</button></div>`;
  $('gPrev').onclick=()=>{gStep--;renderStep();el.scrollIntoView({block:'start'})};
  $('gNext').onclick=()=>{gStep=gStep===steps.length-1?0:gStep+1;renderStep();el.scrollIntoView({block:'start'})};
  fillQuran(el);
