@@ -357,7 +357,7 @@ function renderPrayer(){
  const nx=nextPrayer();
  $('times').innerHTML=PRAYERS.map(([k,n])=>`<div class="${nx&&nx.k===k&&nx.at.toDateString()===new Date().toDateString()?'next':''}"><span>${n}</span><b>${hm(t[k])}</b></div>`).join('')+(nx?`<p class="muted" style="margin:6px 0 0">Prochaine prière : <b>${nx.n}</b> dans ${until(nx.at)}</p>`:'');
  const q=window.adhan.Qibla(new window.adhan.Coordinates(loc.lat,loc.lon));
- S.qibla=q;$('qDeg').textContent=Math.round(q)+'°';
+ S.qibla=q;$('qDeg').textContent=Math.round(q)+'°';if(!gotOrient)$('qTxt').textContent=`depuis le Nord (${cardOf(q)}), dans le sens des aiguilles d’une montre`;
  if(!S.heading&&S.heading!==0)$('needle').style.transform=`rotate(${q}deg)`;
  $('notifBtn').textContent=store.get('notif',false)?'Rappels activés ✓':'Activer les rappels';
 }
@@ -380,21 +380,36 @@ $('cityForm').onsubmit=async e=>{
 };
 $('methodSel').onchange=e=>{store.set('method',e.target.value);renderPrayer();scheduleReminders()};
 $('madhabSel').onchange=e=>{store.set('madhab',e.target.value);renderPrayer();scheduleReminders()};
+const CARD=['Nord','Nord-Est','Est','Sud-Est','Sud','Sud-Ouest','Ouest','Nord-Ouest'];
+const cardOf=d=>CARD[Math.round(((d%360)+360)%360/45)%8];
+let gotOrient=false,orientTimer=null;
+function screenAngle(){try{return (screen.orientation&&screen.orientation.angle)||window.orientation||0}catch(e){return 0}}
 function onOrient(e){
  let h=null;
- if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
+ if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;
  else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;
  if(h==null||S.qibla==null)return;
+ h=(h+screenAngle()+360)%360;
+ if(!gotOrient){gotOrient=true;clearTimeout(orientTimer);$('compassBtn').textContent='Boussole active'}
  S.heading=h;$('dial').style.transform=`rotate(${-h}deg)`;$('needle').style.transform=`rotate(${S.qibla-h}deg)`;
  const diff=Math.abs(((S.qibla-h)%360+540)%360-180);
- $('qTxt').textContent=diff<5?'Vous êtes face à la Qibla':'Tournez-vous jusqu’à ce que la flèche dorée pointe vers le haut';
+ $('qTxt').textContent=diff<5?'Vous êtes face à la Qibla ✓':'Tournez-vous jusqu’à ce que la flèche dorée pointe vers le haut';
+}
+function compassFail(why){
+ const q=Math.round(S.qibla);
+ $('compassBtn').textContent='Réessayer la boussole';
+ $('qTxt').innerHTML=`${esc(why)}<br><b>La Qibla est à ${q}° (${cardOf(q)})</b>. Ouvrez l’application Boussole de votre téléphone et tournez-vous jusqu’à lire ${q}°.`;
 }
 $('compassBtn').onclick=async()=>{
- if(S.qibla==null){$('qTxt').textContent='Choisissez d’abord votre ville.';return}
- try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw new Error('refus')}
-  if('ondeviceorientationabsolute' in window)window.addEventListener('deviceorientationabsolute',onOrient);else window.addEventListener('deviceorientation',onOrient);
-  $('compassBtn').textContent='Boussole active';$('qTxt').textContent='Bougez le téléphone en forme de 8 pour calibrer.';
- }catch(err){$('qTxt').textContent='Boussole non disponible sur cet appareil. Utilisez l’angle indiqué.'}
+ if(S.qibla==null){$('qTxt').textContent='Choisissez d’abord votre ville ou votre position ci-dessus.';return}
+ if(!window.isSecureContext)return compassFail('La boussole a besoin d’une page sécurisée (https).');
+ if(typeof DeviceOrientationEvent==='undefined')return compassFail('Ce navigateur n’a pas accès au capteur de boussole.');
+ try{if(typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return compassFail('Accès au capteur refusé. Sur iPhone : Réglages, Safari, « Mouvement et orientation », puis réessayez.')}}
+ catch(err){return compassFail('Accès au capteur refusé.')}
+ window.removeEventListener('deviceorientationabsolute',onOrient);window.removeEventListener('deviceorientation',onOrient);
+ window.addEventListener('deviceorientationabsolute',onOrient);window.addEventListener('deviceorientation',onOrient);
+ gotOrient=false;$('compassBtn').textContent='Recherche du capteur…';$('qTxt').textContent='Bougez le téléphone en forme de 8 pour calibrer.';
+ clearTimeout(orientTimer);orientTimer=setTimeout(()=>{if(!gotOrient)compassFail('Votre téléphone ou votre navigateur ne donne pas la direction du Nord à la page.')},4000);
 };
 /* Rappels */
 let remTimers=[];
