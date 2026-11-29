@@ -48,7 +48,7 @@ function show(v){
  document.querySelector('#v-'+v).scrollTop=0;
  $('backBtn').style.visibility=v==='coran'?'':'hidden';
  if(v==='accueil')renderHome();
- if(v==='priere')renderPrayer();
+ if(v==='priere'){renderPrayer();diag()}
  if(v==='favoris')renderFavs();
  if(v==='khatma')renderKhatma();
  if(v==='adhkar')renderAdhkar();
@@ -400,16 +400,76 @@ function compassFail(why){
  $('compassBtn').textContent='Réessayer la boussole';
  $('qTxt').innerHTML=`${esc(why)}<br><b>La Qibla est à ${q}° (${cardOf(q)})</b>. Ouvrez l’application Boussole de votre téléphone et tournez-vous jusqu’à lire ${q}°.`;
 }
+const DIAG={abs:0,rel:0,last:null,start:null};
+function diag(){
+ const el=$('diag');if(!el)return;
+ const l=DIAG.last;
+ el.textContent=[
+  'Version : 7',
+  'Navigateur : '+navigator.userAgent.replace(/\(.*?\)/,'').trim().slice(0,90),
+  'Appareil : '+((navigator.userAgent.match(/\(([^)]*)\)/)||[])[1]||'?').slice(0,60),
+  'Page sécurisée (https) : '+(window.isSecureContext?'oui':'non'),
+  'Capteur Nord (absolute) proposé : '+('ondeviceorientationabsolute' in window?'oui':'non'),
+  'Capteur orientation proposé : '+('ondeviceorientation' in window?'oui':'non'),
+  'Boussole lancée : '+(DIAG.start?'oui':'non'),
+  'Mesures Nord reçues : '+DIAG.abs,
+  'Mesures relatives reçues : '+DIAG.rel,
+  'Dernière mesure : '+(l?`alpha=${l.alpha==null?'vide':Math.round(l.alpha)} absolute=${l.absolute} compass=${l.c==null?'vide':Math.round(l.c)}`:'aucune'),
+  'Position choisie : '+(store.get('loc',null)?'oui':'non')+' · Qibla : '+(S.qibla==null?'?':Math.round(S.qibla)+'°')
+ ].join('\n');
+}
+function onAny(e){
+ if(e.type==='deviceorientationabsolute'||e.absolute)DIAG.abs++;else DIAG.rel++;
+ DIAG.last={alpha:e.alpha,absolute:e.absolute,c:e.webkitCompassHeading};
+ if(DIAG.abs+DIAG.rel<5||(DIAG.abs+DIAG.rel)%20===0)diag();
+ onOrient(e);
+}
+/* Carte de la Qibla (Leaflet + OpenStreetMap) */
+const KAABA=[21.4225,39.8262];
+let qmap=null;
+function loadLeaflet(){
+ if(window.L)return Promise.resolve();
+ return new Promise((ok,ko)=>{
+  const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s);
+ });
+}
+function gcPath(a,b,n){
+ const r=Math.PI/180,[la1,lo1]=[a[0]*r,a[1]*r],[la2,lo2]=[b[0]*r,b[1]*r];
+ const d=2*Math.asin(Math.sqrt(Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin((lo2-lo1)/2)**2));
+ if(d===0)return[a,b];const out=[];
+ for(let i=0;i<=n;i++){const f=i/n,A=Math.sin((1-f)*d)/Math.sin(d),B=Math.sin(f*d)/Math.sin(d);
+  const x=A*Math.cos(la1)*Math.cos(lo1)+B*Math.cos(la2)*Math.cos(lo2),y=A*Math.cos(la1)*Math.sin(lo1)+B*Math.cos(la2)*Math.sin(lo2),z=A*Math.sin(la1)+B*Math.sin(la2);
+  out.push([Math.atan2(z,Math.sqrt(x*x+y*y))/r,Math.atan2(y,x)/r])}
+ return out;
+}
+$('mapBtn').onclick=async()=>{
+ const loc=store.get('loc',null);
+ if(!loc){$('mapBtn').textContent='Choisissez d’abord votre ville';return}
+ $('mapBtn').textContent='Chargement de la carte…';
+ try{await loadLeaflet()}catch(e){$('mapBtn').textContent='Carte indisponible (connexion)';return}
+ const box=$('qmap');box.style.display='block';
+ if(qmap){qmap.remove();qmap=null}
+ qmap=L.map(box,{zoomControl:true}).setView([loc.lat,loc.lon],16);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(qmap);
+ const path=gcPath([loc.lat,loc.lon],KAABA,200);
+ L.polyline(path,{color:'#c9952b',weight:5}).addTo(qmap);
+ L.circleMarker([loc.lat,loc.lon],{radius:8,color:'#064e3b',fillColor:'#0b7a5f',fillOpacity:1}).addTo(qmap).bindPopup('Vous êtes ici');
+ L.circleMarker(KAABA,{radius:8,color:'#3b2a05',fillColor:'#c9952b',fillOpacity:1}).addTo(qmap).bindPopup('La Kaaba, La Mecque');
+ $('mapBtn').textContent='Recentrer sur ma position';$('mapAll').hidden=false;
+ $('mapAll').onclick=()=>qmap.fitBounds(L.latLngBounds(path),{padding:[20,20]});
+ setTimeout(()=>qmap.invalidateSize(),200);
+};
 $('compassBtn').onclick=async()=>{
  if(S.qibla==null){$('qTxt').textContent='Choisissez d’abord votre ville ou votre position ci-dessus.';return}
  if(!window.isSecureContext)return compassFail('La boussole a besoin d’une page sécurisée (https).');
  if(typeof DeviceOrientationEvent==='undefined')return compassFail('Ce navigateur n’a pas accès au capteur de boussole.');
  try{if(typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return compassFail('Accès au capteur refusé. Sur iPhone : Réglages, Safari, « Mouvement et orientation », puis réessayez.')}}
  catch(err){return compassFail('Accès au capteur refusé.')}
- window.removeEventListener('deviceorientationabsolute',onOrient);window.removeEventListener('deviceorientation',onOrient);
- window.addEventListener('deviceorientationabsolute',onOrient);window.addEventListener('deviceorientation',onOrient);
+ window.removeEventListener('deviceorientationabsolute',onAny);window.removeEventListener('deviceorientation',onAny);
+ window.addEventListener('deviceorientationabsolute',onAny);window.addEventListener('deviceorientation',onAny);DIAG.start=Date.now();diag();
  gotOrient=false;$('compassBtn').textContent='Recherche du capteur…';$('qTxt').textContent='Bougez le téléphone en forme de 8 pour calibrer.';
- clearTimeout(orientTimer);orientTimer=setTimeout(()=>{if(!gotOrient)compassFail('Votre téléphone ou votre navigateur ne donne pas la direction du Nord à la page.')},4000);
+ clearTimeout(orientTimer);orientTimer=setTimeout(()=>{diag();if(!gotOrient)compassFail('Votre téléphone ou votre navigateur ne donne pas la direction du Nord à la page.')},4000);
 };
 /* Rappels */
 let remTimers=[];
