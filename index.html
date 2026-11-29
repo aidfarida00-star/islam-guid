@@ -6,7 +6,7 @@
 <title>Lire et écouter le Coran</title>
 <meta name="theme-color" content="#064e3b">
 <link rel="manifest" href="manifest.json">
-<script>try{document.documentElement.dataset.read=JSON.parse(localStorage.getItem("coran.readbg"))||"bleu"}catch(e){document.documentElement.dataset.read="bleu"}try{document.documentElement.dataset.pal=JSON.parse(localStorage.getItem("coran.pal"))||"nuit"}catch(e){document.documentElement.dataset.pal="nuit"}</script>
+<script>try{document.documentElement.dataset.motif=JSON.parse(localStorage.getItem("coran.motif"))||"arabesque"}catch(e){document.documentElement.dataset.motif="arabesque"}try{document.documentElement.dataset.read=JSON.parse(localStorage.getItem("coran.readbg"))||"bleu"}catch(e){document.documentElement.dataset.read="bleu"}try{document.documentElement.dataset.pal=JSON.parse(localStorage.getItem("coran.pal"))||"nuit"}catch(e){document.documentElement.dataset.pal="nuit"}</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -100,7 +100,7 @@ dialog h3{margin:0 0 4px}
 /* Thème coloré : émeraude, turquoise et or, motif d'étoile à 8 branches */
 :root{--bg:#eef6f2;--paper:#ffffff;--ink:#14302a;--muted:#4f6b64;--line:#d5e6df;--teal:#0b7a5f;--gold:#c9952b;--hi:#fff1cc;
 --grad:linear-gradient(135deg,#064e3b 0%,#0b7a5f 45%,#0e9f8a 100%);--goldgrad:linear-gradient(135deg,#f6d47a,#c9952b);
---star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23f6d47a' stroke-opacity='.22' stroke-width='1.2'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E")}
+--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23f6d47a' stroke-opacity='.22' stroke-width='1.2'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E");--star-old:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23f6d47a' stroke-opacity='.22' stroke-width='1.2'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E")}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071c18;--paper:#0d2a24;--ink:#e9f3ef;--muted:#9cbcb3;--line:#1c4239;--teal:#34c79f;--gold:#f0c35a;--hi:#3a3216}}
 :root[data-theme=dark]{--bg:#071c18;--paper:#0d2a24;--ink:#e9f3ef;--muted:#9cbcb3;--line:#1c4239;--teal:#34c79f;--gold:#f0c35a;--hi:#3a3216}
 body{background:var(--bg) var(--star);background-size:56px}
@@ -255,6 +255,17 @@ ol.steps li,details.card li{margin-bottom:6px}
 .rbg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
 .rbg button{min-height:52px;border-radius:12px;border:2px solid var(--line);font-size:13px;padding:4px}
 .rbg button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+
+/* Motifs de fond au choix */
+:root[data-motif=aucun]{--star:none}
+:root[data-motif=arabesque]{--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23f6d47a' stroke-opacity='.22' stroke-width='1'%3E%3Cpath d='M0 30C15 0 45 0 60 30M0 30C15 60 45 60 60 30M30 0C0 15 0 45 30 60M30 0C60 15 60 45 30 60'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-motif=arabesque] body,:root[data-motif=arabesque] header.top,:root[data-motif=arabesque] .hero,:root[data-motif=arabesque] .shead{background-size:60px,auto}
+:root[data-motif=aucun] body,:root[data-motif=mosquee] body{background:var(--bg)}
+:root[data-motif=mosquee] header.top,:root[data-motif=mosquee] .hero,:root[data-motif=mosquee] .shead{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cg fill='%23f6d47a' fill-opacity='.2'%3E%3Crect x='20' y='22' width='8' height='58'/%3E%3Cpath d='M19 22L24 6L29 22Z'/%3E%3Crect x='172' y='22' width='8' height='58'/%3E%3Cpath d='M171 22L176 6L181 22Z'/%3E%3Cpath d='M60 80V50Q60 24 100 18Q140 24 140 50V80Z'/%3E%3Crect x='99' y='6' width='2' height='12'/%3E%3Ccircle cx='100' cy='5' r='3'/%3E%3Cpath d='M36 80V64Q36 52 48 50Q60 52 60 64V80Z'/%3E%3Cpath d='M140 80V64Q140 52 152 50Q164 52 164 64V80Z'/%3E%3C/g%3E%3C/svg%3E") right 12px bottom/auto 80% no-repeat,var(--grad)}
+:root[data-motif=mosquee] .views::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cg fill='%238a8f9c' fill-opacity='.1'%3E%3Crect x='20' y='22' width='8' height='58'/%3E%3Cpath d='M19 22L24 6L29 22Z'/%3E%3Crect x='172' y='22' width='8' height='58'/%3E%3Cpath d='M171 22L176 6L181 22Z'/%3E%3Cpath d='M60 80V50Q60 24 100 18Q140 24 140 50V80Z'/%3E%3Crect x='99' y='6' width='2' height='12'/%3E%3Ccircle cx='100' cy='5' r='3'/%3E%3Cpath d='M36 80V64Q36 52 48 50Q60 52 60 64V80Z'/%3E%3Cpath d='M140 80V64Q140 52 152 50Q164 52 164 64V80Z'/%3E%3C/g%3E%3C/svg%3E") center bottom/auto 100% no-repeat;z-index:-1}
+.motifs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.motifs button{min-height:64px;border-radius:12px;border:2px solid var(--line);color:#fff;font-size:13px;display:flex;align-items:flex-end;justify-content:center;padding:4px;background-color:var(--deep,#0a1a30)}
+.motifs button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 /* Palettes au choix */
 :root[data-pal=nuit]{--grad:linear-gradient(135deg,#0a1a30 0%,#16365f 50%,#1f4e89 100%);--deep:#0a1a30;--teal:#1f4e89;--bg:#f1f4f9;--line:#d8e0ec;--ink:#13213a;--muted:#56627a;--sh1:rgba(10,26,48,.07);--sh2:rgba(10,26,48,.3);--adk:#7fb0ff}
 :root[data-pal=bordeaux]{--grad:linear-gradient(135deg,#3d0b19 0%,#7a1c33 50%,#a3324d 100%);--deep:#3d0b19;--teal:#8a2440;--bg:#faf3f2;--line:#ecd9d8;--ink:#2e1418;--muted:#6e5558;--sh1:rgba(61,11,25,.07);--sh2:rgba(61,11,25,.3);--adk:#f39ab0}
@@ -375,6 +386,8 @@ ol.steps li,details.card li{margin-bottom:6px}
   <h3>Réglages</h3>
   <label>Couleurs de l'application</label>
   <div class="pals" id="pals"></div>
+  <label>Motif de décoration</label>
+  <div class="motifs" id="motifs"></div>
   <label>Fond de lecture des sourates</label>
   <div class="rbg" id="rbg"></div>
   <label for="trSel">Traduction</label>
