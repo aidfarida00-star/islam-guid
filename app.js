@@ -48,7 +48,7 @@ function show(v){
  document.querySelector('#v-'+v).scrollTop=0;
  $('backBtn').style.visibility=v==='coran'?'':'hidden';
  if(v==='accueil')renderHome();
- if(v==='priere'){renderPrayer();diag()}
+ if(v==='priere'){renderPrayer();diag();if(S.qibla!=null&&!DIAG.start&&!/iPhone|iPad|iPod/.test(navigator.userAgent))startCompass()}
  if(v==='favoris')renderFavs();
  if(v==='khatma')renderKhatma();
  if(v==='adhkar')renderAdhkar();
@@ -405,13 +405,13 @@ function diag(){
  const el=$('diag');if(!el)return;
  const l=DIAG.last;
  el.textContent=[
-  'Version : 7',
+  'Version : 9',
   'Navigateur : '+navigator.userAgent.replace(/\(.*?\)/,'').trim().slice(0,90),
   'Appareil : '+((navigator.userAgent.match(/\(([^)]*)\)/)||[])[1]||'?').slice(0,60),
   'Page sécurisée (https) : '+(window.isSecureContext?'oui':'non'),
   'Capteur Nord (absolute) proposé : '+('ondeviceorientationabsolute' in window?'oui':'non'),
   'Capteur orientation proposé : '+('ondeviceorientation' in window?'oui':'non'),
-  'Boussole lancée : '+(DIAG.start?'oui':'non'),
+  'Boussole lancée : '+(DIAG.start?'oui':'non')+' · Permission : '+(DIAG.perm||'-'),
   'Mesures Nord reçues : '+DIAG.abs,
   'Mesures relatives reçues : '+DIAG.rel,
   'Dernière mesure : '+(l?`alpha=${l.alpha==null?'vide':Math.round(l.alpha)} absolute=${l.absolute} compass=${l.c==null?'vide':Math.round(l.c)}`:'aucune'),
@@ -461,17 +461,21 @@ $('mapBtn').onclick=async()=>{
  $('mapAll').onclick=()=>qmap.fitBounds(L.latLngBounds(path),{padding:[20,20]});
  setTimeout(()=>qmap.invalidateSize(),200);
 };
-$('compassBtn').onclick=async()=>{
+async function startCompass(){
  if(S.qibla==null){$('qTxt').textContent='Choisissez d’abord votre ville ou votre position ci-dessus.';return}
  if(!window.isSecureContext)return compassFail('La boussole a besoin d’une page sécurisée (https).');
  if(typeof DeviceOrientationEvent==='undefined')return compassFail('Ce navigateur n’a pas accès au capteur de boussole.');
- try{if(typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return compassFail('Accès au capteur refusé. Sur iPhone : Réglages, Safari, « Mouvement et orientation », puis réessayez.')}}
- catch(err){return compassFail('Accès au capteur refusé.')}
+ const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(typeof DeviceOrientationEvent.requestPermission==='function'){
+  try{DIAG.perm=await DeviceOrientationEvent.requestPermission()}catch(err){DIAG.perm='erreur ('+(err&&err.name||'?')+')'}
+  if(iOS&&DIAG.perm!=='granted')return compassFail('Accès au capteur refusé. Sur iPhone : Réglages, Safari, « Mouvement et orientation », puis réessayez.');
+ }else DIAG.perm='non demandée';
  window.removeEventListener('deviceorientationabsolute',onAny);window.removeEventListener('deviceorientation',onAny);
  window.addEventListener('deviceorientationabsolute',onAny);window.addEventListener('deviceorientation',onAny);DIAG.start=Date.now();diag();
  gotOrient=false;$('compassBtn').textContent='Recherche du capteur…';$('qTxt').textContent='Bougez le téléphone en forme de 8 pour calibrer.';
- clearTimeout(orientTimer);orientTimer=setTimeout(()=>{diag();if(!gotOrient)compassFail('Votre téléphone ou votre navigateur ne donne pas la direction du Nord à la page.')},4000);
-};
+ clearTimeout(orientTimer);orientTimer=setTimeout(()=>{diag();if(!gotOrient)compassFail(DIAG.abs+DIAG.rel===0?'Aucune mesure du capteur. Sur Android : Chrome, menu ⋮, Paramètres, Paramètres des sites, « Capteurs de mouvement », choisissez Autoriser, puis réessayez.':'Votre téléphone ne donne pas la direction du Nord (pas de capteur magnétique). Utilisez la carte ci-dessous.')},5000);
+}
+$('compassBtn').onclick=startCompass;
 /* Rappels */
 let remTimers=[];
 async function notify(title,body){
@@ -651,5 +655,6 @@ loadList();
 scheduleReminders();
 try{eventReminder()}catch(e){}
 setInterval(()=>{if(curView==='priere')renderPrayer()},60000);
+setInterval(()=>{if(curView==='priere')diag()},1000);
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
