@@ -202,6 +202,20 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
 .hidear .ayah .ar.show{filter:none}
 .arow button.fav[aria-pressed=true]{background:var(--goldgrad);color:#3b2a05;border:0}
 .empty{padding:30px 10px;text-align:center;color:var(--muted)}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cgrid .dow{text-align:center;font-size:13px;color:var(--muted);padding:4px 0}
+.cday{position:relative;min-height:54px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 2px;color:var(--ink)}
+.cday b{font-size:17px;line-height:1.1}.cday small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;max-width:100%}
+.cday[data-ev]{background:var(--c);border-color:var(--c);color:#fff}.cday[data-ev] small{color:rgba(255,255,255,.85)}
+.cday i{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.cday.today{outline:3px solid var(--gold);outline-offset:1px}
+.cday.sel{box-shadow:0 0 0 3px var(--teal) inset}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.evt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;border-radius:12px;background:var(--bg);border-inline-start:5px solid var(--c)}
+.pill{flex:none;white-space:nowrap;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--c);color:#fff}
+.dayinfo{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:420px){.cday{min-height:48px}.cday b{font-size:15px}.cday small{font-size:10px}}
 @media(max-width:800px){
  #v-coran .app{height:100%}
  aside,main{height:100%}
@@ -219,6 +233,7 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
   <a href="#accueil" data-v="accueil">Accueil</a>
   <a href="#coran" data-v="coran">Coran</a>
   <a href="#priere" data-v="priere">Prière et Qibla</a>
+  <a href="#calendrier" data-v="calendrier">Calendrier</a>
   <a href="#recherche" data-v="recherche">Recherche</a>
   <a href="#favoris" data-v="favoris">Favoris</a>
   <a href="#khatma" data-v="khatma">Khatma</a>
@@ -276,6 +291,8 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
         <p class="src">Sur téléphone, tenez l'appareil à plat et loin des objets métalliques.</p></div>
     </div>
   </div></section>
+
+  <section class="view" id="v-calendrier"><div class="page"><h2 class="t">Calendrier musulman</h2><div id="calBox"></div></div></section>
 
   <section class="view" id="v-recherche"><div class="page">
     <h2 class="t">Rechercher dans le Coran</h2>

@@ -37,7 +37,7 @@ async function getFile(key){
 }
 
 /* ---------- Navigation par onglets ---------- */
-const VIEWS=['accueil','coran','priere','recherche','favoris','khatma','adhkar'];
+const VIEWS=['accueil','coran','priere','calendrier','recherche','favoris','khatma','adhkar'];
 let curView='';
 function show(v){
  if(!VIEWS.includes(v))v='accueil';
@@ -52,6 +52,7 @@ function show(v){
  if(v==='favoris')renderFavs();
  if(v==='khatma')renderKhatma();
  if(v==='adhkar')renderAdhkar();
+ if(v==='calendrier')renderCal();
 }
 function go(v){if(location.hash==='#'+v)show(v);else location.hash=v}
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
@@ -432,6 +433,7 @@ async function renderHome(){
    ${vtxt?`<div class="ar-txt">${esc(vtxt)}</div><p>${esc(vtr||'')}</p>`:'<p class="muted">Chargement…</p>'}
    <div class="row"><button class="btn gold" id="hVotd">Lire et écouter</button><button class="btn" id="hVfav">${isFav(vs,va)?'★ Dans les favoris':'☆ Ajouter aux favoris'}</button></div></div>
   <div class="grid2">
+   <div class="card"><h3>Prochains événements</h3>${hFmt?upcoming(3).map(e=>`<div class="evt" style="--c:${CATS[e.cat][1]}"><div><b>${esc(e.t)}</b><div class="muted">${esc(e.date.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}</div></div><span class="pill">${inDays(e.days)}</span></div>`).join(''):''}<button class="btn" id="hCal" style="margin-top:10px">Voir le calendrier</button></div>
    <div class="card"><h3>Reprendre la lecture</h3>${last&&S.surahs[last.s-1]?`<p class="muted">${esc(S.surahs[last.s-1].tname)}, verset ${+last.a}</p><button class="btn green" id="hResume">Continuer</button>`:'<p class="muted">Commencez par Al-Fatiha.</p><button class="btn green" id="hStart">Ouvrir le Coran</button>'}</div>
    <div class="card"><h3>Ma khatma</h3>${k?`<div class="bar"><i style="width:${k.pct}%"></i></div><p class="muted">${k.pct.toLocaleString('fr-FR')} % lu${k.perDay?` · objectif : ${k.perDay} versets aujourd’hui`:''}</p>`:'<p class="muted">Chargement…</p>'}<button class="btn" id="hKhatma">Voir ma progression</button></div>
    <div class="card"><h3>${h<15?'Adhkar du matin':'Adhkar du soir'}</h3><p class="muted">Les invocations authentiques, avec compteur.</p><button class="btn" id="hAdhkar">Commencer</button></div>
@@ -442,6 +444,7 @@ async function renderHome(){
  if($('hResume'))$('hResume').onclick=()=>openSurah(+last.s,+last.a);
  if($('hStart'))$('hStart').onclick=()=>openSurah(1);
  $('hKhatma').onclick=()=>go('khatma');
+ $('hCal').onclick=()=>go('calendrier');
  $('hAdhkar').onclick=()=>{adhMode=h<15?'matin':'soir';go('adhkar')};
  $('hMemo').onclick=()=>{S.memo.on=true;saveMemo();document.body.classList.remove('reading');go('coran')};
 }
@@ -488,10 +491,89 @@ $('adhList').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const
  const card=b.closest('.dhikr');if(cnt[i]>=x.n){b.textContent='✓';card.classList.add('done')}else b.textContent=x.n-cnt[i];
 };
 
+
+/* ---------- Calendrier hégirien ---------- */
+const HM=['Mouharram','Safar','Rabi‘ al-awwal','Rabi‘ ath-thani','Joumada al-oula','Joumada ath-thania','Rajab','Cha‘bane','Ramadan','Chawwal','Dhou al-Qi‘da','Dhou al-Hijja'];
+const CATS={fete:['Fête','#c9952b'],ramadan:['Ramadan','#0b7a5f'],hajj:['Hajj','#b4415a'],jeune:['Jeûne recommandé','#2f7fc1'],occ:['Occasion','#7a5bc4']};
+const EVENTS=[
+ [1,1,1,'occ','Nouvel an hégirien',true],[1,9,9,'jeune','Tasu‘a (jeûne recommandé avec Achoura)'],[1,10,10,'jeune','Achoura, jeûne recommandé',true],
+ [3,12,12,'occ','Mawlid, naissance du Prophète ﷺ (date traditionnelle, célébrée selon les traditions)',true],
+ [7,27,27,'occ','Isra wal Mi‘raj (date traditionnelle)',true],
+ [8,15,15,'occ','Mi-Cha‘bane (nuit du 14 au 15)',true],
+ [9,1,1,'ramadan','Début du Ramadan',true],[9,2,30,'ramadan','Ramadan'],
+ [9,27,27,'ramadan','Nuit du 27 : Laylat al-Qadr est recherchée dans les nuits impaires des 10 derniers jours',true],
+ [10,1,1,'fete','Aïd al-Fitr',true],[10,2,7,'jeune','Six jours de Chawwal (jeûne recommandé)'],
+ [12,1,7,'hajj','Les dix premiers jours de Dhou al-Hijja',false],[12,1,1,'hajj','Début des dix jours de Dhou al-Hijja',true],
+ [12,8,8,'hajj','Yawm at-Tarwiya, début du Hajj',true],[12,9,9,'hajj','Jour de ‘Arafat, jeûne recommandé (hors pèlerins)',true],
+ [12,10,10,'fete','Aïd al-Adha',true],[12,11,13,'fete','Jours de Tachriq (pas de jeûne)'],
+];
+const hFmt=(()=>{for(const c of['islamic-umalqura','islamic-civil','islamic']){try{const f=new Intl.DateTimeFormat('en-u-ca-'+c+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});f.format(new Date());return f}catch(e){}}return null})();
+function hOf(d){
+ if(!hFmt)return null;const o={};hFmt.formatToParts(d).forEach(p=>{if(p.type==='day'||p.type==='month'||p.type==='year')o[p.type]=parseInt(p.value,10)});
+ return{y:o.year,m:o.month,d:o.day};
+}
+const noon=d=>{const x=new Date(d);x.setHours(12,0,0,0);return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+function eventsOf(h){
+ const out=EVENTS.filter(e=>e[0]===h.m&&h.d>=e[1]&&h.d<=e[2]).map(e=>({cat:e[3],t:e[4],key:e[5]}));
+ if([13,14,15].includes(h.d)&&!(h.m===12&&h.d===13)&&h.m!==9)out.push({cat:'jeune',t:'Jours blancs (13, 14, 15) : jeûne recommandé'});
+ if(h.m===9&&h.d>=21&&h.d%2===1&&h.d!==27)out.push({cat:'ramadan',t:'Nuit impaire des 10 derniers jours (Laylat al-Qadr possible)'});
+ return out;
+}
+function monthStart(hy,hm){
+ let d=noon(new Date(Date.UTC(622,6,16)+Math.round((hy-1)*354.367+(hm-1)*29.53)*864e5));
+ for(let i=0;i<30;i++){const h=hOf(d);const delta=((hy-h.y)*12+(hm-h.m))*29.53-(h.d-1);if(Math.abs(delta)<0.5)return d;d=addD(d,Math.round(delta)||(delta>0?1:-1))}
+ return d;
+}
+let calY=null,calM=null,calSel=null;
+function upcoming(n){
+ const res=[];let d=noon(new Date());
+ for(let i=0;i<400&&res.length<n;i++){const h=hOf(d);eventsOf(h).filter(e=>e.key).forEach(e=>res.push({...e,date:new Date(d),h,days:i}));d=addD(d,1)}
+ return res.slice(0,n);
+}
+const inDays=n=>n===0?'aujourd’hui':n===1?'demain':`dans ${n} jours`;
+function renderCal(){
+ const box=$('calBox');if(!hFmt){box.innerHTML='<div class="card empty">Le calendrier hégirien n’est pas pris en charge par ce navigateur.</div>';return}
+ const th=hOf(noon(new Date()));if(calY==null){calY=th.y;calM=th.m}
+ const start=monthStart(calY,calM);const days=[];let d=start;
+ while(true){const h=hOf(d);if(h.m!==calM)break;days.push({g:new Date(d),h});d=addD(d,1);if(days.length>31)break}
+ const lead=(start.getDay()+6)%7;const todayStr=new Date().toDateString();
+ const gRange=days[0].g.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})+(days[0].g.getMonth()!==days[days.length-1].g.getMonth()?' – '+days[days.length-1].g.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'');
+ const cell=x=>{const ev=eventsOf(x.h);const main=ev[0];const col=main?CATS[main.cat][1]:'';
+  return `<button class="cday${x.g.toDateString()===todayStr?' today':''}${calSel===x.g.toDateString()?' sel':''}" data-g="${x.g.toDateString()}" style="${col?`--c:${col}`:''}" ${main?'data-ev="1"':''}><b>${x.h.d}</b><small>${x.g.getDate()}${x.g.getDate()===1||x===days[0]?' '+x.g.toLocaleDateString('fr-FR',{month:'short'}):''}</small>${ev.length>1?'<i></i>':''}</button>`};
+ const up=upcoming(8);
+ const selDay=days.find(x=>x.g.toDateString()===calSel)||days.find(x=>x.g.toDateString()===todayStr)||null;
+ box.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="btn" id="calPrev" aria-label="Mois précédent">‹</button>
+  <div style="text-align:center;flex:1"><div style="font-size:clamp(18px,5vw,22px);font-weight:600">${HM[calM-1]} ${calY}</div><div class="muted">${esc(gRange)}</div></div>
+  <button class="btn" id="calNext" aria-label="Mois suivant">›</button></div>
+  <div class="cgrid" style="margin-top:12px">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<span class="dow">${x}</span>`).join('')}${'<span></span>'.repeat(lead)}${days.map(cell).join('')}</div>
+  <div class="row" style="margin-top:12px;justify-content:space-between"><div class="legend">${Object.values(CATS).map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join('')}</div><button class="btn" id="calToday">Aujourd’hui</button></div>
+  <div id="calDay">${selDay?dayInfo(selDay):''}</div></div>
+  <div class="card"><h3>Prochains événements</h3>${up.map(e=>`<div class="evt" style="--c:${CATS[e.cat][1]}"><div><b>${esc(e.t)}</b><div class="muted">${e.h.d} ${HM[e.h.m-1]} ${e.h.y} · ${esc(e.date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</div></div><span class="pill">${inDays(e.days)}</span></div>`).join('')}</div>
+  <p class="src">Calendrier Umm al-Qura. Le début des mois (Ramadan, Aïd…) peut varier d’un jour selon l’observation de la lune et votre pays : suivez l’annonce de votre mosquée.</p>`;
+ $('calPrev').onclick=()=>{calM--;if(calM<1){calM=12;calY--}calSel=null;renderCal()};
+ $('calNext').onclick=()=>{calM++;if(calM>12){calM=1;calY++}calSel=null;renderCal()};
+ $('calToday').onclick=()=>{calY=th.y;calM=th.m;calSel=null;renderCal()};
+ box.querySelector('.cgrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;calSel=b.dataset.g;renderCal()};
+}
+function dayInfo(x){
+ const ev=eventsOf(x.h);
+ return `<div class="dayinfo"><b>${x.h.d} ${HM[x.h.m-1]} ${x.h.y}</b> · ${esc(x.g.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}
+ ${ev.length?ev.map(e=>`<div class="evt" style="--c:${CATS[e.cat][1]}"><div>${esc(e.t)}</div></div>`).join(''):'<div class="muted">Aucun événement particulier.</div>'}</div>`;
+}
+function eventReminder(){
+ if(!hFmt)return;const up=upcoming(3).filter(e=>e.days<=1);if(!up.length)return;
+ const k='evrem-'+today();if(store.get(k,false))return;store.set(k,true);
+ const txt=up.map(e=>`${e.t} : ${inDays(e.days)}`).join(' · ');
+ showToast(`<b>Rappel</b> ${esc(txt)}`);
+ if(store.get('notif',false))notify('Rappel du calendrier',txt);
+}
+
 /* ---------- Démarrage ---------- */
 show(location.hash.slice(1)||'accueil');
 loadList();
 scheduleReminders();
+try{eventReminder()}catch(e){}
 setInterval(()=>{if(curView==='priere')renderPrayer()},60000);
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
