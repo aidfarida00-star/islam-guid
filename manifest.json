@@ -1,7 +1,7 @@
 {
-  "name": "Le Noble Coran",
-  "short_name": "Coran",
-  "description": "Lire, écouter et comprendre le Coran, horaires de prière, Qibla et adhkar.",
+  "name": "Nour – Coran et prière",
+  "short_name": "Nour",
+  "description": "Lire, écouter et comprendre le Coran, apprendre la prière, horaires, Qibla, Ramadan et adhkar.",
   "lang": "fr",
   "start_url": "./#accueil",
   "scope": "./",

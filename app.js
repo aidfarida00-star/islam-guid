@@ -39,7 +39,7 @@ async function getFile(key){
 }
 
 /* ---------- Navigation par onglets ---------- */
-const VIEWS=['accueil','coran','salat','priere','calendrier','recherche','favoris','khatma','adhkar'];
+const VIEWS=['accueil','coran','salat','priere','ramadan','calendrier','zakat','recherche','favoris','khatma','adhkar'];
 let curView='';
 function show(v){
  if(!VIEWS.includes(v))v='accueil';
@@ -56,6 +56,8 @@ function show(v){
  if(v==='adhkar')renderAdhkar();
  if(v==='calendrier')renderCal();
  if(v==='salat')renderGuide();
+ if(v==='ramadan')renderRamadan();
+ if(v==='zakat')renderZakat();
 }
 function go(v){if(location.hash==='#'+v)show(v);else location.hash=v}
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
@@ -132,7 +134,7 @@ function renderReader(){
   ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>`:''}
   ${S.ayahs.map((a,i)=>`<article class="ayah" id="a${i}"><div class="ar">${esc(a.ar)}<span class="marker">${a.n}</span></div>
    ${a.tl?`<div class="tl">${esc(a.tl)}</div>`:''}${a.tr?`<div class="tr">${a.n}. ${esc(a.tr)}</div>`:''}
-   <div class="arow"><button data-play="${i}">▶ Écouter</button><button class="fav" data-fav="${i}" aria-pressed="${isFav(s.number,a.n)}">${isFav(s.number,a.n)?'★ Favori':'☆ Favori'}</button><button data-mark="${i}">Marque-page</button><button class="tf" data-tf="${i}" aria-expanded="false">Explication</button></div><div class="tafsir" id="tf${i}" hidden></div></article>`).join('')}`;
+   <div class="arow"><button data-play="${i}">▶ Écouter</button><button class="fav" data-fav="${i}" aria-pressed="${isFav(s.number,a.n)}">${isFav(s.number,a.n)?'★ Favori':'☆ Favori'}</button><button data-mark="${i}">Marque-page</button><button data-share="${i}">Partager</button><button class="tf" data-tf="${i}" aria-expanded="false">Explication</button></div><div class="tafsir" id="tf${i}" hidden></div></article>`).join('')}`;
  $('reader').classList.toggle('hidear',S.memo.on&&S.memo.hide);
  $('playAll').onclick=()=>playAt(S.memo.on?Math.max(0,(S.memo.from||1)-1):0);
  $('memoBtn').onclick=()=>{S.memo.on=!S.memo.on;saveMemo();$('memoBtn').setAttribute('aria-pressed',S.memo.on);$('memoBtn').textContent=S.memo.on?'Mémorisation activée':'Mode mémorisation';$('memoPanel').hidden=!S.memo.on;$('reader').classList.toggle('hidear',S.memo.on&&S.memo.hide)};
@@ -147,6 +149,7 @@ $('reader').addEventListener('click',e=>{
  const p=e.target.closest('[data-play]');if(p){S.rep=0;return playAt(+p.dataset.play)}
  const t=e.target.closest('[data-tf]');if(t)return toggleTafsir(+t.dataset.tf,t);
  const f=e.target.closest('[data-fav]');if(f){const a=S.ayahs[+f.dataset.fav].n,on=toggleFav(S.cur.number,a);f.setAttribute('aria-pressed',on);f.textContent=on?'★ Favori':'☆ Favori';return}
+ const sh=e.target.closest('[data-share]');if(sh){shareVerse(S.cur.number,S.ayahs[+sh.dataset.share].n);return}
  const m=e.target.closest('[data-mark]');if(m){store.set('last',{s:S.cur.number,a:+m.dataset.mark+1});m.textContent='✓ Enregistré';setTimeout(()=>{m.textContent='Marque-page'},1500);return}
  const ar=e.target.closest('.hidear .ayah .ar');if(ar)ar.classList.toggle('show');
 });
@@ -501,7 +504,7 @@ function scheduleReminders(){
  remTimers.forEach(clearTimeout);remTimers=[];
  if(!store.get('notif',false))return;
  const t=times();if(!t)return;const now=Date.now();
- PRAYERS.filter(p=>p[0]!=='sunrise').forEach(([k,n])=>{const ms=t[k]-now;if(ms>0&&ms<864e5)remTimers.push(setTimeout(()=>{notify(`C'est l'heure de ${n}`,`${n} à ${hm(t[k])}${store.get('loc',{}).name?' · '+store.get('loc',{}).name:''}`);scheduleReminders()},ms))});
+ PRAYERS.filter(p=>p[0]!=='sunrise').forEach(([k,n])=>{const ms=t[k]-now;if(ms>0&&ms<864e5)remTimers.push(setTimeout(()=>{playAdhan(k);notify(`C'est l'heure de ${n}`,`${n} à ${hm(t[k])}${store.get('loc',{}).name?' · '+store.get('loc',{}).name:''}`);scheduleReminders()},ms))});
  const mid=new Date();mid.setHours(24,0,30,0);remTimers.push(setTimeout(scheduleReminders,mid-now));
 }
 $('notifBtn').onclick=async()=>{
@@ -525,8 +528,9 @@ async function renderHome(){
   ${nx?`<p style="margin:0">Prochaine prière : <b>${nx.n}</b> à ${hm(nx.at)}, dans ${until(nx.at)}</p>`:`<p style="margin:0"><a href="#priere" style="color:#f6d47a">Choisissez votre ville</a> pour voir les horaires de prière.</p>`}</div>
   <div class="card"><div class="ref">Verset du jour${vname?' · '+esc(vname)+' '+vs+':'+va:''}</div>
    ${vtxt?`<div class="ar-txt">${esc(vtxt)}</div><p>${esc(vtr||'')}</p>`:'<p class="muted">Chargement…</p>'}
-   <div class="row"><button class="btn gold" id="hVotd">Lire et écouter</button><button class="btn" id="hVfav">${isFav(vs,va)?'★ Dans les favoris':'☆ Ajouter aux favoris'}</button></div></div>
+   <div class="row"><button class="btn gold" id="hVotd">Lire et écouter</button><button class="btn" id="hVshare">Partager en image</button><button class="btn" id="hVfav">${isFav(vs,va)?'★ Dans les favoris':'☆ Ajouter aux favoris'}</button></div></div>
   <div class="grid2">
+   <div class="card" style="grid-column:1/-1"><div class="ref">Hadith du jour</div><p style="font-size:18px;margin:6px 0">« ${esc(hadithOfDay()[0])} »</p><p class="src" style="margin:0">${esc(hadithOfDay()[1])} · traduction du sens</p></div>
    <div class="card"><h3>Prochains événements</h3>${hFmt?upcoming(3).map(e=>`<div class="evt" style="--c:${CATS[e.cat][1]}"><div><b>${esc(e.t)}</b><div class="muted">${esc(e.date.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}</div></div><span class="pill">${inDays(e.days)}</span></div>`).join(''):''}<button class="btn" id="hCal" style="margin-top:10px">Voir le calendrier</button></div>
    <div class="card"><h3>Reprendre la lecture</h3>${last&&S.surahs[last.s-1]?`<p class="muted">${esc(S.surahs[last.s-1].tname)}, verset ${+last.a}</p><button class="btn green" id="hResume">Continuer</button>`:'<p class="muted">Commencez par Al-Fatiha.</p><button class="btn green" id="hStart">Ouvrir le Coran</button>'}</div>
    <div class="card"><h3>Ma khatma</h3>${k?`<div class="bar"><i style="width:${k.pct}%"></i></div><p class="muted">${k.pct.toLocaleString('fr-FR')} % lu${k.perDay?` · objectif : ${k.perDay} versets aujourd’hui`:''}</p>`:'<p class="muted">Chargement…</p>'}<button class="btn" id="hKhatma">Voir ma progression</button></div>
@@ -535,6 +539,7 @@ async function renderHome(){
    <div class="card"><h3>Mémoriser</h3><p class="muted">Répétez un verset plusieurs fois et masquez le texte pour réviser.</p><button class="btn" id="hMemo">Choisir une sourate</button></div>
   </div>`;
  $('hVotd').onclick=()=>openSurah(vs,va);
+ $('hVshare').onclick=()=>shareVerse(vs,va);
  $('hVfav').onclick=()=>{const on=toggleFav(vs,va);$('hVfav').textContent=on?'★ Dans les favoris':'☆ Ajouter aux favoris'};
  if($('hResume'))$('hResume').onclick=()=>openSurah(+last.s,+last.a);
  if($('hStart'))$('hStart').onclick=()=>openSurah(1);
@@ -908,6 +913,156 @@ const MOTIFS=[['arabesque','Arabesque','url("data:image/svg+xml,%3Csvg xmlns=\'h
 function setMotif(m){document.documentElement.dataset.motif=m;store.set('motif',m);$('motifs').innerHTML=MOTIFS.map(x=>`<button type="button" data-m="${x[0]}" aria-pressed="${x[0]===m}" style="${esc('background:'+(x[2]==='var(--star-old)'?'var(--star-old) center/28px':x[2])+',var(--grad)')}">${x[1]}</button>`).join('')}
 $('motifs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMotif(b.dataset.m)};
 setMotif(store.get('motif','arabesque'));
+
+/* ---------- Adhan sonore ---------- */
+const AR='https://archive.org/download/';
+const MUEZZINS=[
+ ['makkah','Masjid al-Haram, La Mecque',AR+'AdhanAl-asr5-12-1435/AdhanAlasr5121435.mp3',AR+'MakkahFajrAdhan6913SheikhAliMullah/Makkah%20Fajr%20Adhan%206-9-13%20Sheikh%20Ali%20Mullah.mp3'],
+ ['madina','Masjid an-Nabawi, Médine',AR+'adhan_madina/adhan_madina.mp3'],
+ ['hessian','Mohamed Al-Hessian',AR+'SawtoAlAdhan/SawtuAlAdhan.mp3'],
+ ['bip','Bip court (sans adhan)',null],
+ ['aucun','Aucun son (notification seule)',null]
+];
+let adhanAudio=null;
+function stopAdhan(){if(adhanAudio){adhanAudio.pause();adhanAudio=null}const b=$('adhanTest');if(b)b.textContent='▶ Écouter l’adhan'}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.25,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.3);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}catch(e){}}
+function playAdhan(prayer){
+ const m=MUEZZINS.find(x=>x[0]===store.get('muezzin','makkah'))||MUEZZINS[0];
+ stopAdhan();
+ if(m[0]==='bip'){beep();return}
+ if(!m[2])return;
+ const url=prayer==='fajr'&&m[3]?m[3]:m[2];
+ adhanAudio=new Audio(url);adhanAudio.play().catch(()=>{});
+ adhanAudio.onended=stopAdhan;
+ const b=$('adhanTest');if(b)b.textContent='■ Arrêter l’adhan';
+ showToast(`<b>Adhan</b> <button class="btn sm" id="adhStop">Arrêter</button>`);setTimeout(()=>{const s=$('adhStop');if(s)s.onclick=()=>{stopAdhan();$('toast').hidden=true}},0);
+}
+
+/* ---------- Hadith du jour ---------- */
+const HADITHS=[
+ ['Les actes ne valent que par les intentions, et chacun n’aura que ce qu’il a eu l’intention de faire.','Al-Bukhari 1, Muslim 1907 · 40 Nawawi n°1'],
+ ['La religion, c’est le bon conseil (an-nasîha).','Muslim 55 · 40 Nawawi n°7'],
+ ['Allah est bon et n’accepte que ce qui est bon.','Muslim 1015 · 40 Nawawi n°10'],
+ ['Laisse ce qui te fait douter pour ce qui ne te fait pas douter.','At-Tirmidhi 2518, An-Nasa’i 5711 · 40 Nawawi n°11'],
+ ['Fait partie du bon islam de l’homme le fait de délaisser ce qui ne le concerne pas.','At-Tirmidhi 2317 · 40 Nawawi n°12'],
+ ['Aucun de vous ne croit vraiment tant qu’il n’aime pas pour son frère ce qu’il aime pour lui-même.','Al-Bukhari 13, Muslim 45 · 40 Nawawi n°13'],
+ ['Que celui qui croit en Allah et au Jour dernier dise du bien ou se taise.','Al-Bukhari 6018, Muslim 47 · 40 Nawawi n°15'],
+ ['Un homme demanda au Prophète ﷺ de le conseiller. Il dit : « Ne te mets pas en colère », et le répéta plusieurs fois.','Al-Bukhari 6116 · 40 Nawawi n°16'],
+ ['Allah a prescrit l’excellence (al-ihsân) en toute chose.','Muslim 1955 · 40 Nawawi n°17'],
+ ['Crains Allah où que tu sois, fais suivre la mauvaise action par une bonne qui l’effacera, et comporte-toi avec les gens d’une belle manière.','At-Tirmidhi 1987 · 40 Nawawi n°18'],
+ ['Dis : « Je crois en Allah », puis sois droit.','Muslim 38 · 40 Nawawi n°21'],
+ ['La purification est la moitié de la foi.','Muslim 223 · 40 Nawawi n°23'],
+ ['Chaque bonne parole est une aumône.','Al-Bukhari 2989, Muslim 1009 · 40 Nawawi n°26'],
+ ['La piété, c’est le bon comportement.','Muslim 2553 · 40 Nawawi n°27'],
+ ['Pas de préjudice, ni de préjudice en retour.','Ibn Mâjah 2341 · 40 Nawawi n°32'],
+ ['Ne vous enviez pas, ne vous haïssez pas, ne vous tournez pas le dos, et soyez, ô serviteurs d’Allah, des frères.','Muslim 2564 · 40 Nawawi n°35'],
+ ['Quiconque soulage un croyant d’une détresse de ce monde, Allah le soulagera d’une détresse du Jour de la Résurrection.','Muslim 2699 · 40 Nawawi n°36'],
+ ['Sois dans ce monde comme un étranger ou un voyageur de passage.','Al-Bukhari 6416 · 40 Nawawi n°40'],
+ ['Le musulman est celui dont les musulmans sont à l’abri de sa langue et de sa main.','Al-Bukhari 10, Muslim 40 · Riyad as-Salihin'],
+ ['Ton sourire à ton frère est une aumône.','At-Tirmidhi 1956 · Riyad as-Salihin'],
+ ['Deux paroles légères sur la langue, lourdes dans la balance et aimées du Tout Miséricordieux : Subhâna llâhi wa bihamdih, Subhâna llâhi l-‘adhîm.','Al-Bukhari 6406, Muslim 2694 · Riyad as-Salihin'],
+ ['Le meilleur d’entre vous est celui qui apprend le Coran et l’enseigne.','Al-Bukhari 5027 · Riyad as-Salihin'],
+ ['Le fort n’est pas celui qui terrasse les gens, mais celui qui se maîtrise au moment de la colère.','Al-Bukhari 6114, Muslim 2609 · Riyad as-Salihin'],
+ ['Les œuvres les plus aimées d’Allah sont les plus régulières, même si elles sont peu nombreuses.','Al-Bukhari 6464, Muslim 783 · Riyad as-Salihin'],
+ ['Facilitez et ne rendez pas les choses difficiles, annoncez la bonne nouvelle et ne faites pas fuir.','Al-Bukhari 69, Muslim 1734 · Riyad as-Salihin'],
+ ['Celui qui emprunte un chemin pour y rechercher une science, Allah lui facilite par là un chemin vers le Paradis.','Muslim 2699 · Riyad as-Salihin'],
+ ['La miséricorde n’est retirée que du cœur du malheureux.','Abou Dawoud 4942, At-Tirmidhi 1923 · Riyad as-Salihin'],
+ ['Le plus parfait des croyants en foi est celui qui a le meilleur comportement.','Abou Dawoud 4682, At-Tirmidhi 1162 · Riyad as-Salihin'],
+ ['Allah ne regarde ni vos corps ni vos apparences, mais Il regarde vos cœurs et vos actes.','Muslim 2564 · Riyad as-Salihin n°7'],
+ ['La pudeur n’apporte que du bien.','Al-Bukhari 6117, Muslim 37 · Riyad as-Salihin']
+];
+function hadithOfDay(){const d=new Date(),k=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return HADITHS[(k*7)%HADITHS.length]}
+
+/* ---------- Ramadan ---------- */
+const IFTAR={ar:'ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ',tl:'Dhahaba dh-dhama’ou, wabtallati l-‘ouroûqou, wa thabata l-ajrou in châ’a llâh',fr:'La soif est partie, les veines sont humectées et la récompense est acquise, si Allah le veut.',src:'Abou Dawoud 2357'};
+function renderRamadan(){
+ const box=$('ramBox');if(!hFmt){box.innerHTML='<div class="card empty">Calendrier hégirien indisponible sur ce navigateur.</div>';return}
+ const th=hOf(noon(new Date()));const y=th.m<=9?th.y:th.y+1;const inRam=th.m===9;
+ const start=monthStart(y,9);const days=[];let d=start;while(days.length<30){const h=hOf(d);if(h.m!==9)break;days.push(new Date(d));d=addD(d,1)}
+ const key='ram-'+y,st=store.get(key,{});const loc=store.get('loc',null);
+ const fasted=Object.values(st).filter(v=>v==='f').length,missed=Object.values(st).filter(v=>v==='m').length;
+ const t=loc?times():null;const nowD=new Date();
+ const tdTimes=d0=>{const x=loc?times(d0):null;return x?[hm(x.fajr),hm(x.maghrib)]:['--','--']};
+ let head;
+ if(inRam&&t){const ift=t.maghrib>nowD;head=`<div class="big">${ift?'Iftar à '+hm(t.maghrib):'Suhur demain avant '+hm(times(addD(new Date(),1)).fajr)}</div><p class="muted" style="margin:6px 0 0">${ift?`dans ${until(t.maghrib)} · Suhur avant ${hm(t.fajr)} (Fajr)`:'Que ton jeûne soit accepté.'}</p>`}
+ else if(inRam)head='<div class="big">Ramadan Moubarak</div><p class="muted">Choisissez votre ville dans l’onglet Prière pour voir les heures du suhur et de l’iftar.</p>';
+ else{const n=Math.round((start-noon(new Date()))/864e5);head=`<div class="big">Ramadan ${y} dans ${n} jours</div><p class="muted" style="margin:6px 0 0">Début prévu le ${start.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} (selon l’observation de la lune).</p>`}
+ box.innerHTML=`<div class="card hero">${head}</div>
+ <div class="card"><h3>Doua de la rupture du jeûne</h3><div class="ar-txt">${IFTAR.ar}</div><p class="tlx" style="font-style:italic;color:var(--teal)">${IFTAR.tl}</p><p>${IFTAR.fr}</p><p class="src">Source : ${IFTAR.src}</p></div>
+ <div class="card"><h3>Mes jours de jeûne · Ramadan ${y}</h3><p class="muted" style="margin-top:0">Touchez un jour : une fois = jeûné ✓, deux fois = manqué (à rattraper), trois fois = effacer.</p>
+  <p><b>${fasted}</b> jour(s) jeûné(s) · <b>${missed}</b> à rattraper</p>
+  <div class="sgrid">${days.map((x,i)=>`<button class="ram ${st[i]==='f'?'done':st[i]==='m'?'miss':''}" data-rd="${i}" title="${x.toLocaleDateString('fr-FR')}">${i+1}${st[i]==='f'?' ✓':st[i]==='m'?' ✗':''}</button>`).join('')}</div></div>
+ <div class="card"><h3>Horaires du Ramadan ${y}</h3>${loc?`<p class="muted" style="margin-top:0">${esc(loc.name)} · Suhur = fin à l’heure du Fajr · Iftar = Maghrib</p>`:'<p class="muted">Choisissez votre ville dans l’onglet Prière.</p>'}
+  <table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Jour</th><th style="text-align:left">Date</th><th style="text-align:right">Suhur</th><th style="text-align:right">Iftar</th></tr></thead><tbody>
+  ${days.map((x,i)=>{const [f,m]=tdTimes(x);return `<tr style="border-top:1px solid var(--line)${x.toDateString()===nowD.toDateString()?';background:var(--hi)':''}"><td style="padding:6px 0">${i+1}</td><td>${x.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</td><td style="text-align:right">${f}</td><td style="text-align:right">${m}</td></tr>`}).join('')}</tbody></table></div>`;
+ box.querySelector('.sgrid').onclick=e=>{const b=e.target.closest('[data-rd]');if(!b)return;const i=b.dataset.rd;st[i]=!st[i]?'f':st[i]==='f'?'m':undefined;if(!st[i])delete st[i];store.set(key,st);renderRamadan()};
+}
+
+/* ---------- Zakat ---------- */
+function renderZakat(){
+ const v=store.get('zakat',{});
+ const f=(id,l,h)=>`<label class="zf"><span>${l}${h?`<small class="muted">${h}</small>`:''}</span><input class="field" type="number" inputmode="decimal" min="0" step="any" id="z_${id}" value="${v[id]??''}" placeholder="0"></label>`;
+ $('zakBox').innerHTML=`<div class="card"><h3>1. Le seuil (nisab)</h3><p class="muted" style="margin-top:0">La zakat est due si vos biens atteignent le nisab, la valeur de <b>85 g d’or</b> (ou 595 g d’argent), et que vous les possédez depuis une année lunaire complète.</p>
+  <div class="grid2">${f('gold','Prix d’1 gramme d’or','Regardez le cours du jour')}${f('silver','Prix d’1 gramme d’argent','Facultatif')}</div>
+  <label class="zf"><span>Calculer le nisab avec</span><select class="field" id="z_base"><option value="gold"${v.base!=='silver'?' selected':''}>L’or (85 g)</option><option value="silver"${v.base==='silver'?' selected':''}>L’argent (595 g)</option></select></label></div>
+ <div class="card"><h3>2. Vos biens</h3><div class="grid2">${f('cash','Argent liquide')}${f('bank','Comptes et épargne')}${f('goldv','Or et argent possédés (valeur)')}${f('invest','Actions, placements')}${f('goods','Marchandises à vendre')}${f('loans','Argent qu’on vous doit','Si vous êtes sûr d’être remboursé')}</div></div>
+ <div class="card"><h3>3. À déduire</h3>${f('debts','Dettes à payer maintenant')}</div>
+ <div class="card hero" id="zRes"></div>
+ <p class="src">Calcul simplifié à 2,5 %. Pour les cas particuliers (bijoux portés, retraite, entreprise, agriculture, bétail), demandez conseil à un imam ou à une personne de science.</p>`;
+ const calc=()=>{const n=id=>Math.max(0,parseFloat(($('z_'+id)||{}).value)||0);const o={};['gold','silver','cash','bank','goldv','invest','goods','loans','debts'].forEach(k=>o[k]=n(k));o.base=$('z_base').value;store.set('zakat',o);
+  const nisab=o.base==='silver'?o.silver*595:o.gold*85;const total=o.cash+o.bank+o.goldv+o.invest+o.goods+o.loans-o.debts;const fmt=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:2});
+  $('zRes').innerHTML=!nisab?'<b>Indiquez le prix du gramme d’or (ou d’argent) pour connaître le nisab.</b>':`<p style="margin:0">Total de vos biens : <b>${fmt(total)}</b> · Nisab : <b>${fmt(nisab)}</b></p>`+(total>=nisab&&total>0?`<div class="big" style="margin-top:8px">Zakat : ${fmt(total*.025)}</div><p class="muted" style="margin:4px 0 0">2,5 % de vos biens, à donner si vous les possédez depuis une année lunaire.</p>`:`<div class="big" style="margin-top:8px">Pas de zakat due</div><p class="muted" style="margin:4px 0 0">Vos biens sont en dessous du nisab.</p>`)};
+ $('zakBox').oninput=calc;$('zakBox').onchange=calc;calc();
+}
+
+/* ---------- Mosquées proches ---------- */
+let mosqMap=null;
+const distKm=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+async function findMosques(){
+ const loc=store.get('loc',null),box=$('mosqList');
+ if(!loc){box.innerHTML='<p class="muted">Choisissez d’abord votre ville ou votre position ci-dessus.</p>';return}
+ box.innerHTML='<p class="muted">Recherche des mosquées autour de vous…</p>';
+ const R=+$('mosqR').value||3000;
+ const q=`[out:json][timeout:25];(node["amenity"="place_of_worship"]["religion"="muslim"](around:${R},${loc.lat},${loc.lon});way["amenity"="place_of_worship"]["religion"="muslim"](around:${R},${loc.lat},${loc.lon}););out center 60;`;
+ let list;
+ try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});const j=await r.json();
+  list=(j.elements||[]).map(e=>{const la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon);return{name:(e.tags&&(e.tags['name:fr']||e.tags.name))||'Mosquée',addr:e.tags?[e.tags['addr:housenumber'],e.tags['addr:street'],e.tags['addr:city']].filter(Boolean).join(' '):'',la,lo,d:distKm(loc.lat,loc.lon,la,lo)}}).filter(x=>x.la!=null).sort((a,b)=>a.d-b.d);
+ }catch(e){box.innerHTML='<p class="muted">Recherche impossible (connexion). Réessayez plus tard.</p>';return}
+ if(!list.length){box.innerHTML='<p class="muted">Aucune mosquée trouvée dans ce rayon. Essayez un rayon plus grand.</p>';return}
+ box.innerHTML=list.slice(0,30).map(m=>`<div class="evt" style="--c:var(--gold)"><div><b>${esc(m.name)}</b><div class="muted">${m.d<1?Math.round(m.d*1000)+' m':m.d.toFixed(1).replace('.',',')+' km'}${m.addr?' · '+esc(m.addr):''}</div></div><a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination=${m.la},${m.lo}" target="_blank" rel="noopener">Itinéraire</a></div>`).join('')+'<p class="src">Données © contributeurs OpenStreetMap. Certaines salles de prière peuvent manquer.</p>';
+ try{await loadLeaflet();const el=$('mosqMap');el.style.display='block';if(mosqMap){mosqMap.remove();mosqMap=null}
+  mosqMap=L.map(el).setView([loc.lat,loc.lon],14);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mosqMap);
+  L.circleMarker([loc.lat,loc.lon],{radius:8,color:'#0a1a30',fillColor:'#1f4e89',fillOpacity:1}).addTo(mosqMap).bindPopup('Vous êtes ici');
+  const pts=[[loc.lat,loc.lon]];list.slice(0,30).forEach(m=>{pts.push([m.la,m.lo]);L.circleMarker([m.la,m.lo],{radius:8,color:'#3b2a05',fillColor:'#c9952b',fillOpacity:1}).addTo(mosqMap).bindPopup(esc(m.name))});
+  mosqMap.fitBounds(L.latLngBounds(pts),{padding:[24,24]});setTimeout(()=>mosqMap.invalidateSize(),200);
+ }catch(e){}
+}
+
+/* ---------- Partager un verset en image ---------- */
+async function shareVerse(s,a){
+ let d;try{d=await getFile(S.tr==='none'?'fr':S.tr)}catch(e){return}
+ const c=d[s-1],v=c.verses[a-1];if(!v)return;
+ try{await document.fonts.load('48px Amiri');await document.fonts.load('600 30px Inter')}catch(e){}
+ const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const cs=getComputedStyle(document.documentElement);const deep=(cs.getPropertyValue('--deep')||'#0a1a30').trim()||'#0a1a30',mid=(cs.getPropertyValue('--teal')||'#1f4e89').trim()||'#1f4e89';
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,deep);g.addColorStop(1,mid);x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.strokeStyle='#e8be5a';x.lineWidth=4;x.strokeRect(40,40,W-80,H-80);x.lineWidth=1.5;x.strokeRect(56,56,W-112,H-112);
+ const wrap=(txt,maxW,font)=>{x.font=font;const ws=txt.split(' '),lines=[];let l='';ws.forEach(w=>{const t=l?l+' '+w:w;if(x.measureText(t).width>maxW&&l){lines.push(l);l=w}else l=t});if(l)lines.push(l);return lines};
+ let size=64,arL;do{arL=wrap(v.text,W-200,`${size}px Amiri, serif`);size-=4}while(arL.length*size*1.9>620&&size>30);size+=4;
+ const trSize=v.translation&&v.translation.length>260?28:34;const trL=v.translation?wrap(v.translation,W-220,`${trSize}px Inter, sans-serif`):[];
+ const total=arL.length*size*1.9+40+trL.length*trSize*1.45;let y=(H-total)/2+size;
+ x.fillStyle='#ffffff';x.textAlign='center';x.direction='rtl';x.font=`${size}px Amiri, serif`;arL.forEach(l=>{x.fillText(l,W/2,y);y+=size*1.9});
+ x.direction='ltr';x.fillStyle='rgba(255,255,255,.85)';x.font=`${trSize}px Inter, sans-serif`;y+=10;trL.forEach(l=>{x.fillText(l,W/2,y);y+=trSize*1.45});
+ x.fillStyle='#e8be5a';x.font='600 30px Inter, sans-serif';x.fillText(`${c.transliteration} · ${s}:${a}`,W/2,H-150);
+ x.fillStyle='rgba(255,255,255,.6)';x.font='24px Inter, sans-serif';x.fillText('Nour · Coran et prière',W/2,H-100);
+ cv.toBlob(async b=>{
+  const file=new File([b],`verset-${s}-${a}.png`,{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Verset du Coran',text:`${c.transliteration} ${s}:${a}`});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const url=URL.createObjectURL(b);
+  showToast(`<b>Image du verset</b><br><img src="${url}" alt="" style="width:100%;border-radius:10px;margin:8px 0"><a class="btn gold" href="${url}" download="verset-${s}-${a}.png">Télécharger l’image</a>`);
+ },'image/png');
+}
+
 /* ---------- Palettes ---------- */
 const PALS=[['nuit','Bleu nuit','#16365f'],['bordeaux','Bordeaux','#7a1c33'],['violet','Violet','#4b2c91'],['sable','Sable','#8f6a3e'],['noir','Noir et or','#1f2024'],['emeraude','Émeraude','#0b7a5f']];
 function setPal(p){document.documentElement.dataset.pal=p;store.set('pal',p);const m=document.querySelector('meta[name=theme-color]');const c=PALS.find(x=>x[0]===p);if(m&&c)m.content=c[2];renderPals()}
@@ -915,6 +1070,10 @@ function renderPals(){const cur=document.documentElement.dataset.pal||'nuit';$('
 $('pals').onclick=e=>{const b=e.target.closest('[data-p]');if(b)setPal(b.dataset.p)};
 setPal(store.get('pal','nuit'));
 
+$('muezSel').innerHTML=MUEZZINS.map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('');$('muezSel').value=store.get('muezzin','makkah');
+$('muezSel').onchange=e=>{store.set('muezzin',e.target.value);stopAdhan()};
+$('adhanTest').onclick=()=>{if(adhanAudio){stopAdhan();return}playAdhan('dhuhr')};
+$('mosqBtn').onclick=findMosques;
 /* ---------- Démarrage ---------- */
 show(location.hash.slice(1)||'accueil');
 loadList();

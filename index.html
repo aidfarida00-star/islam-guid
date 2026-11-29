@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lire et écouter le Coran</title>
+<title>Nour · Coran et prière</title>
 <meta name="theme-color" content="#064e3b">
 <link rel="manifest" href="manifest.json">
 <script>try{document.documentElement.dataset.motif=JSON.parse(localStorage.getItem("coran.motif"))||"arabesque"}catch(e){document.documentElement.dataset.motif="arabesque"}try{document.documentElement.dataset.read=JSON.parse(localStorage.getItem("coran.readbg"))||"bleu"}catch(e){document.documentElement.dataset.read="bleu"}try{document.documentElement.dataset.pal=JSON.parse(localStorage.getItem("coran.pal"))||"nuit"}catch(e){document.documentElement.dataset.pal="nuit"}</script>
@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Coran">
+<meta name="apple-mobile-web-app-title" content="Nour">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -266,6 +266,8 @@ ol.steps li,details.card li{margin-bottom:6px}
 .motifs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
 .motifs button{min-height:64px;border-radius:12px;border:2px solid var(--line);color:#fff;font-size:13px;display:flex;align-items:flex-end;justify-content:center;padding:4px;background-color:var(--deep,#0a1a30)}
 .motifs button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.zf{display:grid;gap:4px;margin-bottom:10px}.zf span{font-size:15px;display:grid}.zf small{font-size:12px}
+.sgrid button.ram.miss{background:#b4415a;color:#fff;border-color:#b4415a}
 /* Palettes au choix */
 :root[data-pal=nuit]{--grad:linear-gradient(135deg,#0a1a30 0%,#16365f 50%,#1f4e89 100%);--deep:#0a1a30;--teal:#1f4e89;--bg:#f1f4f9;--line:#d8e0ec;--ink:#13213a;--muted:#56627a;--sh1:rgba(10,26,48,.07);--sh2:rgba(10,26,48,.3);--adk:#7fb0ff}
 :root[data-pal=bordeaux]{--grad:linear-gradient(135deg,#3d0b19 0%,#7a1c33 50%,#a3324d 100%);--deep:#3d0b19;--teal:#8a2440;--bg:#faf3f2;--line:#ecd9d8;--ink:#2e1418;--muted:#6e5558;--sh1:rgba(61,11,25,.07);--sh2:rgba(61,11,25,.3);--adk:#f39ab0}
@@ -283,7 +285,7 @@ ol.steps li,details.card li{margin-bottom:6px}
 <body>
 <header class="top">
   <button class="iconbtn back" id="backBtn" aria-label="Retour à la liste">‹ Sourates</button>
-  <h1>Le Noble Coran <span class="ar">القرآن الكريم</span></h1>
+  <h1><img src="icon-192.png" alt="" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-inline-end:8px">Nour <span class="ar">نور</span></h1>
   <button class="iconbtn" id="settingsBtn">Réglages</button>
 </header>
 <nav class="tabs" id="tabs" aria-label="Sections">
@@ -291,7 +293,9 @@ ol.steps li,details.card li{margin-bottom:6px}
   <a href="#coran" data-v="coran">Coran</a>
   <a href="#salat" data-v="salat">Apprendre la prière</a>
   <a href="#priere" data-v="priere">Prière et Qibla</a>
+  <a href="#ramadan" data-v="ramadan">Ramadan</a>
   <a href="#calendrier" data-v="calendrier">Calendrier</a>
+  <a href="#zakat" data-v="zakat">Zakat</a>
   <a href="#recherche" data-v="recherche">Recherche</a>
   <a href="#favoris" data-v="favoris">Favoris</a>
   <a href="#khatma" data-v="khatma">Khatma</a>
@@ -351,12 +355,18 @@ ol.steps li,details.card li{margin-bottom:6px}
         <p class="src">Sur téléphone, tenez l'appareil à plat et loin des objets métalliques.</p>
         <details style="text-align:left;margin-top:8px"><summary class="src" style="cursor:pointer">Diagnostic de la boussole (pour une capture d'écran)</summary><pre id="diag" style="white-space:pre-wrap;font-size:12px;background:var(--bg);padding:10px;border-radius:8px"></pre><button class="btn gold" id="diagCopy" type="button">Copier le diagnostic</button></details></div>
     </div>
+    <div class="card"><h3>Adhan à l’heure de la prière</h3><p class="muted" style="margin-top:0">Quand les rappels sont activés, l’adhan est joué à l’heure de chaque prière (application ouverte). Pour le Fajr, La Mecque utilise l’adhan du Fajr.</p>
+      <div class="row"><select class="field" id="muezSel" style="flex:1;min-width:200px" aria-label="Muezzin"></select><button class="btn green" id="adhanTest" type="button">▶ Écouter l’adhan</button></div></div>
+    <div class="card"><h3>Mosquées proches</h3><div class="row" style="margin-bottom:10px"><select class="field" id="mosqR" style="width:auto" aria-label="Rayon"><option value="1500">1,5 km</option><option value="3000" selected>3 km</option><option value="7000">7 km</option><option value="15000">15 km</option></select><button class="btn gold" id="mosqBtn" type="button">Trouver les mosquées</button></div>
+      <div id="mosqMap" style="height:320px;border-radius:12px;overflow:hidden;display:none;margin-bottom:10px"></div><div id="mosqList"></div></div>
     <div class="card"><h3>Qibla sur la carte</h3><p class="muted" style="margin-top:0">Sans boussole : la ligne dorée part de votre position vers la Kaaba. Repérez une rue ou un bâtiment dans cette direction.</p>
       <div class="row" style="margin-bottom:10px"><button class="btn green" id="mapBtn">Afficher la carte</button><button class="btn" id="mapAll" hidden>Voir jusqu'à La Mecque</button></div>
       <div id="qmap" style="height:360px;border-radius:12px;overflow:hidden;display:none"></div>
     </div>
   </div></section>
 
+  <section class="view" id="v-ramadan"><div class="page"><h2 class="t">Ramadan</h2><div id="ramBox"></div></div></section>
+  <section class="view" id="v-zakat"><div class="page"><h2 class="t">Calculer ma zakat</h2><div id="zakBox"></div></div></section>
   <section class="view" id="v-calendrier"><div class="page"><h2 class="t">Calendrier musulman</h2><div id="calBox"></div></div></section>
 
   <section class="view" id="v-recherche"><div class="page">
