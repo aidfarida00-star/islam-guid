@@ -6,7 +6,9 @@ const RECITERS=[
  ['ar.alafasy','Mishary Rashid Alafasy',128,'Alafasy_128kbps'],['ar.abdulbasitmurattal','Abdul Basit (Murattal)',192,'Abdul_Basit_Murattal_192kbps'],
  ['ar.husary','Mahmoud Khalil Al-Husary',128,'Husary_128kbps'],['ar.minshawi','Mohamed Siddiq Al-Minshawi',128,'Minshawy_Murattal_128kbps'],
  ['ar.abdurrahmaansudais','Abdurrahman As-Sudais',192,'Abdurrahmaan_As-Sudais_192kbps'],['ar.mahermuaiqly','Maher Al-Muaiqly',128,'MaherAlMuaiqly128kbps'],
- ['ar.saoodshuraym','Saoud Ash-Shuraym',64,'Saood_ash-Shuraym_128kbps'],['ar.hudhaify','Ali Al-Hudhaify',128,'Hudhaify_128kbps'],['ar.shaatree','Abu Bakr Ash-Shaatree',128,'Abu_Bakr_Ash-Shaatree_128kbps']];
+ ['ar.saoodshuraym','Saoud Ash-Shuraym',64,'Saood_ash-Shuraym_128kbps'],['ar.hudhaify','Ali Al-Hudhaify',128,'Hudhaify_128kbps'],['ar.shaatree','Abu Bakr Ash-Shaatree',128,'Abu_Bakr_Ash-Shaatree_128kbps'],
+ ['surah:hassan','Hassan Mohamed Saleh (sourate entière)',0,'',['https://archive.org/download/hassan_mohaed_saleh/','https://ia903208.us.archive.org/21/items/hassan_mohaed_saleh/']]];
+const isSurahRec=()=>String(S.reciter).startsWith('surah:');
 const BASMALA='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 const TOTAL=6236;
 const $=id=>document.getElementById(id);
@@ -257,8 +259,17 @@ function audioFailed(){
  showToast(`<b>Pas de son ici.</b> Vérifiez votre connexion. Vous pouvez aussi écouter sur <a href="https://quran.com/${n}" target="_blank" rel="noopener">quran.com/${n}</a>.`);
  $('pSub').textContent='Audio indisponible';
 }
+function playSurahFile(alt){
+ const r=RECITERS.find(x=>x[0]===S.reciter);const n=S.cur.number;
+ S.idx=0;document.querySelectorAll('.ayah.playing').forEach(x=>x.classList.remove('playing'));
+ $('pSub').textContent='Sourate entière · '+r[1].replace(/ \(.*\)/,'');
+ audio.src=r[4][alt?1:0]+String(n).padStart(3,'0')+'.mp3';audio.playbackRate=+S.speed;
+ const p=audio.play();
+ if(p&&p.then)p.then(()=>{S.playing=true;setIcon()}).catch(err=>{if(err&&err.name==='NotAllowedError'){S.playing=false;setIcon();$('pSub').textContent='Appuyez sur ▶ pour écouter'}else if(!alt)playSurahFile(true);else audioFailed()});
+}
 function playAt(i,alt){
  if(!S.ayahs.length||i<0)return;
+ if(isSurahRec()){if(i>=S.ayahs.length){stop();return}return playSurahFile(alt)}
  if(i>=S.ayahs.length){stop();$('pSub').textContent='Sourate terminée';if(!S.memo.on&&!S.read[S.cur.number]){toggleRead(S.cur.number);if($('readBtn'))$('readBtn').textContent='Lue ✓'}return}
  if(i!==S.idx)S.rep=0;
  S.idx=i;highlight(true);
@@ -268,6 +279,7 @@ function playAt(i,alt){
 }
 function stop(){audio.pause();S.playing=false;setIcon()}
 audio.onended=()=>{
+ if(isSurahRec()){if(S.repeat){audio.currentTime=0;audio.play().catch(()=>{});return}stop();$('pSub').textContent='Sourate terminée';if(!S.read[S.cur.number]){toggleRead(S.cur.number);if($('readBtn'))$('readBtn').textContent='Lue ✓'}return}
  if(S.repeat)return playAt(S.idx);
  if(S.memo.on){
   if(S.rep+1<S.memo.reps){S.rep++;highlight(false);audio.currentTime=0;audio.play().catch(()=>{});return}
@@ -279,10 +291,10 @@ audio.onended=()=>{
 };
 audio.onpause=()=>{S.playing=false;setIcon()};audio.onplay=()=>{S.playing=true;setIcon()};
 $('playBtn').onclick=()=>{if(!S.ayahs.length){const l=store.get('last',null);if(l)openSurah(+l.s,+l.a);else openSurah(1);return}if(S.playing)audio.pause();else if(S.idx<0)playAt(0);else if(audio.src&&!audio.ended&&audio.currentTime>0)audio.play().catch(audioFailed);else playAt(S.idx)};
-$('prevBtn').onclick=()=>playAt(Math.max(0,S.idx-1));
-$('nextBtn').onclick=()=>playAt(S.idx+1);
+$('prevBtn').onclick=()=>{if(isSurahRec()){audio.currentTime=Math.max(0,audio.currentTime-10);return}playAt(Math.max(0,S.idx-1))};
+$('nextBtn').onclick=()=>{if(isSurahRec()){audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);return}playAt(S.idx+1)};
 $('repeatBtn').onclick=()=>{S.repeat=!S.repeat;$('repeatBtn').setAttribute('aria-pressed',S.repeat)};
-$('reciterTop').onchange=e=>{S.reciter=e.target.value;store.set('reciter',S.reciter);if(S.playing&&S.idx>=0)playAt(S.idx)};
+$('reciterTop').onchange=e=>{S.reciter=e.target.value;store.set('reciter',S.reciter);if(isSurahRec())showToast('<b>'+esc(e.target.selectedOptions[0].text)+'</b> : la sourate est lue en entier, sans surligner les versets. Les boutons ⏮ ⏭ reculent ou avancent de 10 secondes. Le mode mémorisation verset par verset utilise les autres récitateurs.');if(S.playing&&S.idx>=0)playAt(S.idx)};
 $('backBtn').onclick=()=>document.body.classList.remove('reading');
 $('settingsBtn').onclick=()=>{const d=$('settings');if(d.showModal)d.showModal();else d.setAttribute('open','')};
 $('closeSet').onclick=()=>{const d=$('settings');if(d.close)d.close();else d.removeAttribute('open')};
@@ -874,7 +886,7 @@ function speakAr(text,btn){
 }
 function playQuranRange(s,a,b,btn){
  stop();if(gAudio){gAudio.pause();gAudio=null}
- const r=RECITERS.find(x=>x[0]===S.reciter)||RECITERS[0];const off=S.offsets[s-1]||0;let i=a;
+ const r=(!isSurahRec()&&RECITERS.find(x=>x[0]===S.reciter))||RECITERS[0];const off=S.offsets[s-1]||0;let i=a;
  const p3=n=>String(n).padStart(3,'0');
  const el=new Audio();gAudio=el;el.playbackRate=+S.speed;
  const next=alt=>{if(i>b||gAudio!==el){btn.textContent='▶ Écouter la récitation';return}btn.textContent='■ Verset '+i;
