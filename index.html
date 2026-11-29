@@ -2,9 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lire et écouter le Coran</title>
 <meta name="theme-color" content="#064e3b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coran">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -129,6 +135,78 @@ footer.player select{background:rgba(255,255,255,.12);border-color:rgba(255,255,
 footer.player option{color:#14302a}
 .chip.primary{background:var(--teal);border-color:var(--teal)}
 @media(prefers-reduced-motion:reduce){main{scroll-behavior:auto}.ayah{transition:none}}
+
+/* Mise en page à onglets */
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header.top{flex:none;padding-top:max(12px,env(safe-area-inset-top))}
+nav.tabs{flex:none;display:flex;gap:4px;overflow-x:auto;padding:6px max(2vw,8px);background:#064e3b;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;color:rgba(255,255,255,.82);text-decoration:none;padding:8px 14px;border-radius:999px;font-size:15px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+nav.tabs a svg{width:18px;height:18px;fill:currentColor}
+nav.tabs a[aria-current=page]{background:var(--goldgrad);color:#3b2a05;font-weight:600}
+.views{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;display:none}
+.view.on{display:block}
+#v-coran.on{display:block;overflow:hidden}
+#v-coran .app{height:100%}
+footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#toast{bottom:150px}
+.page{max-width:900px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.page h2.t{font-size:26px;margin:4px 0 14px;line-height:1.15}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(6,78,59,.06)}
+.card h3{margin:0 0 8px;font-size:18px}
+.hero{background:var(--star),var(--grad);background-size:56px,auto;color:#fff;border:0}
+.hero .muted{color:rgba(255,255,255,.8)}
+.muted{color:var(--muted)}
+.big{font-size:clamp(30px,8vw,44px);font-weight:600;line-height:1.1}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.ar-txt{font-family:Amiri,serif;direction:rtl;text-align:right;font-size:calc(26px*var(--fs,1));line-height:2}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:0 16px;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.gold{background:var(--goldgrad);border:0;color:#3b2a05;font-weight:600}
+.btn.green{background:var(--teal);border-color:var(--teal);color:#fff}
+.field{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.times{display:grid;gap:6px}
+.times div{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:17px}
+.times div b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.times div.next{background:var(--goldgrad);color:#3b2a05;font-weight:600}
+.compass{width:min(260px,70vw);aspect-ratio:1;margin:8px auto;position:relative;border-radius:50%;background:radial-gradient(circle,var(--paper) 58%,var(--hi) 59%,var(--paper) 72%);border:3px solid var(--gold)}
+.compass .dial{position:absolute;inset:0;transition:transform .2s}
+.compass .dial span{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-weight:700;color:var(--teal)}
+.compass .needle{position:absolute;inset:0;transition:transform .2s}
+.compass .needle svg{width:100%;height:100%}
+.res{padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.res:hover{background:var(--hi)}
+.res mark{background:#ffe08a;color:#3b2a05;border-radius:3px}
+.ref{font-size:13px;color:var(--teal);font-weight:600}
+.bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--goldgrad);border-radius:999px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.sgrid button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.sgrid button.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+.dhikr .count{width:72px;height:72px;border-radius:50%;border:0;background:var(--goldgrad);color:#3b2a05;font-size:20px;font-weight:700;flex:none}
+.dhikr.done{opacity:.6}
+.dhikr.done .count{background:var(--teal);color:#fff}
+.dhikr .fr{margin:6px 0}
+.src{font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;min-height:40px;padding:0 16px}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+.memo{margin-top:14px;padding:14px;border-radius:12px;background:rgba(255,255,255,.1);text-align:start;display:grid;gap:10px}
+.memo label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.memo select,.memo input[type=number]{min-height:40px;border-radius:8px;border:0;padding:0 8px;font-size:16px;color:#14302a;background:#fff;width:auto}
+.memo input[type=number]{width:80px}
+.memo label.ck{flex-wrap:nowrap;align-items:flex-start}.memo label.ck input{width:22px;height:22px;flex:none;margin:2px 0 0}
+.hidear .ayah .ar{filter:blur(9px);cursor:pointer;transition:filter .2s}
+.hidear .ayah .ar.show{filter:none}
+.arow button.fav[aria-pressed=true]{background:var(--goldgrad);color:#3b2a05;border:0}
+.empty{padding:30px 10px;text-align:center;color:var(--muted)}
+@media(max-width:800px){
+ #v-coran .app{height:100%}
+ aside,main{height:100%}
+ nav.tabs a{padding:8px 12px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -137,13 +215,80 @@ footer.player option{color:#14302a}
   <h1>Le Noble Coran <span class="ar">القرآن الكريم</span></h1>
   <button class="iconbtn" id="settingsBtn">Réglages</button>
 </header>
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <a href="#accueil" data-v="accueil">Accueil</a>
+  <a href="#coran" data-v="coran">Coran</a>
+  <a href="#priere" data-v="priere">Prière et Qibla</a>
+  <a href="#recherche" data-v="recherche">Recherche</a>
+  <a href="#favoris" data-v="favoris">Favoris</a>
+  <a href="#khatma" data-v="khatma">Khatma</a>
+  <a href="#adhkar" data-v="adhkar">Adhkar</a>
+</nav>
 
-<div class="app">
-  <aside>
-    <div class="search"><input id="q" type="search" placeholder="Chercher une sourate (nom ou numéro)" aria-label="Chercher une sourate"></div>
-    <ul id="list"><li class="state">Chargement des sourates…</li></ul>
-  </aside>
-  <main id="main"><div class="reader" id="reader"><div class="state">Choisissez une sourate dans la liste pour commencer la lecture.</div></div></main>
+<div class="views">
+  <section class="view" id="v-accueil"><div class="page" id="home"></div></section>
+
+  <section class="view" id="v-coran">
+    <div class="app">
+      <aside>
+        <div class="search"><input id="q" type="search" placeholder="Chercher une sourate (nom ou numéro)" aria-label="Chercher une sourate"></div>
+        <ul id="list"><li class="state">Chargement des sourates…</li></ul>
+      </aside>
+      <main id="main"><div class="reader" id="reader"><div class="state">Choisissez une sourate dans la liste pour commencer la lecture.</div></div></main>
+    </div>
+  </section>
+
+  <section class="view" id="v-priere"><div class="page">
+    <h2 class="t">Horaires de prière et Qibla</h2>
+    <div class="card">
+      <h3 id="pCity">Choisissez votre ville</h3>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn green" id="geoBtn">Utiliser ma position</button>
+      </div>
+      <form id="cityForm" class="row"><input class="field" id="cityQ" style="flex:1;min-width:180px" placeholder="Ou tapez une ville, ex. Paris" aria-label="Ville"><button class="btn">Chercher</button></form>
+      <div id="cityRes"></div>
+      <div class="row" style="margin-top:10px">
+        <label class="muted" for="methodSel" style="font-size:14px">Méthode de calcul</label>
+        <select class="field" id="methodSel" style="width:auto">
+          <option value="uoif">France (UOIF, 12°)</option>
+          <option value="mwl">Ligue islamique mondiale</option>
+          <option value="umm">Umm al-Qura (La Mecque)</option>
+          <option value="egypt">Égypte</option>
+          <option value="isna">Amérique du Nord (ISNA)</option>
+          <option value="turkey">Turquie</option>
+          <option value="dubai">Dubaï</option>
+          <option value="moon">Moonsighting Committee</option>
+        </select>
+        <select class="field" id="madhabSel" style="width:auto" aria-label="Calcul du Asr">
+          <option value="shafi">Asr : standard (Chafiite, Malikite, Hanbalite)</option>
+          <option value="hanafi">Asr : Hanafite</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Aujourd'hui</h3><p class="muted" id="hijri" style="margin:0 0 10px"></p><div class="times" id="times"><p class="muted">Choisissez une ville pour voir les horaires.</p></div>
+        <div class="row" style="margin-top:12px"><button class="btn gold" id="notifBtn">Activer les rappels</button></div>
+        <p class="src" id="notifNote">Les rappels s'affichent à l'heure de chaque prière quand l'application est ouverte ou installée et active.</p></div>
+      <div class="card" style="text-align:center"><h3>Direction de la Qibla</h3>
+        <div class="compass"><div class="dial" id="dial"><span>N</span></div><div class="needle" id="needle"><svg viewBox="0 0 100 100"><path d="M50 8 L58 50 L50 44 L42 50 Z" fill="#c9952b"/><path d="M50 92 L58 50 L50 56 L42 50 Z" fill="#9cbcb3"/><rect x="45" y="2" width="10" height="9" rx="1" fill="#14302a"/><circle cx="50" cy="50" r="5" fill="#0b7a5f"/></svg></div></div>
+        <p class="big" id="qDeg">--°</p><p class="muted" id="qTxt">depuis le Nord, dans le sens des aiguilles d'une montre</p>
+        <button class="btn green" id="compassBtn">Activer la boussole</button>
+        <p class="src">Sur téléphone, tenez l'appareil à plat et loin des objets métalliques.</p></div>
+    </div>
+  </div></section>
+
+  <section class="view" id="v-recherche"><div class="page">
+    <h2 class="t">Rechercher dans le Coran</h2>
+    <form id="sForm" class="card"><div class="row"><input class="field" id="sQ" style="flex:1;min-width:200px" placeholder="Un mot en arabe, français ou anglais" aria-label="Recherche"><button class="btn gold">Chercher</button></div>
+      <div class="row" style="margin-top:10px"><div class="seg" id="sScope"><button type="button" data-s="all" aria-pressed="true">Tout</button><button type="button" data-s="ar" aria-pressed="false">Arabe</button><button type="button" data-s="fr" aria-pressed="false">Français</button><button type="button" data-s="en" aria-pressed="false">Anglais</button></div></div></form>
+    <div class="card" id="sRes"><p class="empty">Exemples : « patience », « paradis », « mercy », « صبر ».</p></div>
+  </div></section>
+
+  <section class="view" id="v-favoris"><div class="page"><h2 class="t">Mes versets favoris</h2><div id="favList"></div></div></section>
+  <section class="view" id="v-khatma"><div class="page"><h2 class="t">Objectif de lecture (khatma)</h2><div id="khatmaBox"></div></div></section>
+  <section class="view" id="v-adhkar"><div class="page"><h2 class="t">Adhkar du matin et du soir</h2>
+    <div class="row" style="margin-bottom:14px"><div class="seg" id="adhSeg"><button type="button" data-a="matin" aria-pressed="true">Matin</button><button type="button" data-a="soir" aria-pressed="false">Soir</button></div><button class="btn" id="adhReset">Remettre à zéro</button></div>
+    <div id="adhList"></div></div></section>
 </div>
 
 <footer class="player">
@@ -168,196 +313,13 @@ footer.player option{color:#14302a}
   <label for="fsSel">Taille du texte</label>
   <select id="fsSel"><option value="0.85">Petite</option><option value="1">Normale</option><option value="1.25">Grande</option><option value="1.5">Très grande</option></select>
   <label for="spSel">Vitesse de récitation</label>
-  <select id="spSel"><option value="0.75">0,75×</option><option value="1">1×</option><option value="1.25">1,25×</option></select>
+  <select id="spSel"><option value="0.75">0,75×</option><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
   <div class="tools" style="justify-content:flex-end"><button class="chip primary" id="closeSet">Fermer</button></div>
 </dialog>
 
 <p class="note" id="toast" role="alert" hidden></p>
 <audio id="audio" preload="auto"></audio>
-
-<script>
-{
-const CDN='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/';
-const FILES={fr:'quran_fr.json',en:'quran_en.json',none:'quran.json',tl:'quran_transliteration.json'};
-const RECITERS=[
- ['ar.alafasy','Mishary Rashid Alafasy',128,'Alafasy_128kbps'],['ar.abdulbasitmurattal','Abdul Basit (Murattal)',192,'Abdul_Basit_Murattal_192kbps'],
- ['ar.husary','Mahmoud Khalil Al-Husary',128,'Husary_128kbps'],['ar.minshawi','Mohamed Siddiq Al-Minshawi',128,'Minshawy_Murattal_128kbps'],
- ['ar.abdurrahmaansudais','Abdurrahman As-Sudais',192,'Abdurrahmaan_As-Sudais_192kbps'],['ar.mahermuaiqly','Maher Al-Muaiqly',128,'MaherAlMuaiqly128kbps'],
- ['ar.saoodshuraym','Saoud Ash-Shuraym',64,'Saood_ash-Shuraym_128kbps'],['ar.hudhaify','Ali Al-Hudhaify',128,'Hudhaify_128kbps'],['ar.shaatree','Abu Bakr Ash-Shaatree',128,'Abu_Bakr_Ash-Shaatree_128kbps']];
-const BASMALA='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k,d){try{const v=localStorage.getItem('coran.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('coran.'+k,JSON.stringify(v))}catch(e){}}};
-
-const S={data:{},surahs:[],offsets:[],cur:null,ayahs:[],idx:-1,playing:false,repeat:false,audioBlocked:false,
- reciter:store.get('reciter','ar.alafasy'),tr:store.get('tr2','fr'),tl:store.get('tl','off'),fs:store.get('fs','1'),speed:store.get('speed','1')};
-if(!FILES[S.tr])S.tr='fr';
-const audio=$('audio');
-
-$('reciterTop').innerHTML=RECITERS.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('');
-$('reciterTop').value=S.reciter;$('trSel').value=S.tr;$('tlSel').value=S.tl;$('fsSel').value=S.fs;$('spSel').value=S.speed;
-document.documentElement.style.setProperty('--fs',S.fs);
-const typeFr=t=>t==='meccan'?'Mecquoise':'Médinoise';
-
-async function getFile(key){
- if(S.data[key])return S.data[key];
- const name=FILES[key];let lastErr;
- for(const url of [name,CDN+name]){
-  try{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(Array.isArray(j)&&j.length===114){S.data[key]=j;return j}}catch(e){lastErr=e}
- }
- throw lastErr||new Error('Données introuvables');
-}
-
-async function loadList(){
- $('list').innerHTML='<li class="state">Chargement des sourates…</li>';
- try{const d=await getFile(S.tr);
-  let acc=0;S.offsets=d.map(c=>{const o=acc;acc+=c.total_verses;return o});
-  S.surahs=d.map(c=>({number:c.id,name:c.name,tname:c.transliteration,meaning:c.translation,type:c.type,count:c.total_verses}));
-  renderList();
-  const last=store.get('last',null);
-  if(last&&!S.cur){$('reader').innerHTML=`<div class="state">Reprendre là où vous vous êtes arrêté :<br><button class="chip primary" id="resume">Sourate ${+last.s}, verset ${+last.a}</button></div>`;
-   $('resume').onclick=()=>openSurah(+last.s,+last.a)}
- }catch(e){$('list').innerHTML=`<li class="state">Impossible de charger le Coran. Vérifiez votre connexion Internet.<br><button class="chip" id="retry">Réessayer</button></li>`;$('retry').onclick=loadList}
-}
-function renderList(){
- const q=$('q').value.trim().toLowerCase();
- const items=S.surahs.filter(s=>!q||String(s.number)===q||s.tname.toLowerCase().includes(q)||String(s.meaning).toLowerCase().includes(q)||s.name.includes(q));
- $('list').innerHTML=items.length?items.map(s=>`<li><button data-n="${s.number}" aria-current="${!!(S.cur&&S.cur.number===s.number)}">
-  <span class="num"><span>${s.number}</span></span>
-  <span><span class="sname">${esc(s.tname)}</span><br><span class="smeta">${esc(s.meaning)} · ${s.count} versets</span></span>
-  <span class="sar">${esc(s.name)}</span></button></li>`).join(''):'<li class="state">Aucune sourate trouvée.</li>';
-}
-$('list').onclick=e=>{const b=e.target.closest('button[data-n]');if(b)openSurah(+b.dataset.n)};
-$('q').oninput=renderList;
-
-function audioUrl(i,alt){
- const r=RECITERS.find(x=>x[0]===S.reciter)||RECITERS[0];
- if(alt){const p=n=>String(n).padStart(3,'0');return `https://everyayah.com/data/${r[3]}/${p(S.cur.number)}${p(S.ayahs[i].n)}.mp3`}
- const g=S.offsets[S.cur.number-1]+S.ayahs[i].n;
- return `https://cdn.islamic.network/quran/audio/${r[2]}/${r[0]}/${g}.mp3`;
-}
-
-let loadToken=0;
-async function openSurah(n,startAyah){
- const tok=++loadToken;stop();
- document.body.classList.add('reading');
- $('reader').innerHTML='<div class="state">Chargement de la sourate…</div>';
- try{
-  const d=await getFile(S.tr);const tl=S.tl==='on'?await getFile('tl'):null;
-  if(tok!==loadToken)return;
-  const c=d[n-1];
-  S.cur=S.surahs[n-1];S.idx=-1;
-  S.ayahs=c.verses.map((v,i)=>({n:v.id,ar:v.text,tr:v.translation,tl:tl?tl[n-1].verses[i].transliteration:null}));
-  renderReader();renderList();
-  const li=$('list').querySelector(`[data-n="${n}"]`);if(li)li.scrollIntoView({block:'nearest'});
-  $('pTitle').textContent=`${n}. ${S.cur.tname}`;$('pSub').textContent='Prêt à écouter';
-  if(startAyah&&startAyah<=S.ayahs.length){S.idx=startAyah-1;highlight(true)}else $('main').scrollTop=0;
- }catch(e){if(tok!==loadToken)return;
-  $('reader').innerHTML=`<div class="state">Impossible de charger cette sourate. Vérifiez votre connexion.<br><button class="chip" id="retry2">Réessayer</button></div>`;
-  $('retry2').onclick=()=>openSurah(n,startAyah)}
-}
-function audioNote(){
- if(!S.audioBlocked||!S.cur)return'';
- return `<p class="note" id="audioNote">L'écoute n'est pas possible dans cet aperçu. Écoutez cette sourate sur <a href="https://quran.com/${S.cur.number}" target="_blank" rel="noopener">quran.com/${S.cur.number}</a>, ou ouvrez le fichier de l'application dans votre navigateur.</p>`;
-}
-function renderReader(){
- const s=S.cur;
- $('reader').innerHTML=`${audioNote()}<section class="shead"><div class="sar">${esc(s.name)}</div>
-  <h2>${s.number}. ${esc(s.tname)}</h2><p>${esc(s.meaning)} · ${typeFr(s.type)} · ${s.count} versets</p>
-  <div class="tools"><button class="chip primary" id="playAll">Écouter la sourate</button>
-  ${s.number>1?'<button class="chip" id="prevS">‹ Précédente</button>':''}${s.number<114?'<button class="chip" id="nextS">Suivante ›</button>':''}</div></section>
-  ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>`:''}
-  ${S.ayahs.map((a,i)=>`<article class="ayah" id="a${i}"><div class="ar">${esc(a.ar)}<span class="marker">${a.n}</span></div>
-   ${a.tl?`<div class="tl">${esc(a.tl)}</div>`:''}${a.tr?`<div class="tr">${a.n}. ${esc(a.tr)}</div>`:''}
-   <div class="arow"><button data-play="${i}">▶ Écouter</button><button data-mark="${i}">Marque-page</button><button class="tf" data-tf="${i}" aria-expanded="false">Explication</button></div><div class="tafsir" id="tf${i}" hidden></div></article>`).join('')}`;
- $('playAll').onclick=()=>playAt(0);
- if($('prevS'))$('prevS').onclick=()=>openSurah(s.number-1);
- if($('nextS'))$('nextS').onclick=()=>openSurah(s.number+1);
-}
-$('reader').addEventListener('click',e=>{
- const p=e.target.closest('[data-play]');if(p)return playAt(+p.dataset.play);
- const t=e.target.closest('[data-tf]');if(t)return toggleTafsir(+t.dataset.tf,t);
- const m=e.target.closest('[data-mark]');if(m){store.set('last',{s:S.cur.number,a:+m.dataset.mark+1});m.textContent='✓ Enregistré';setTimeout(()=>{m.textContent='Marque-page'},1500)}
-});
-
-const TF={};
-async function frTafsir(s){
- if(TF['fr'+s])return TF['fr'+s];
- const r=await fetch(`https://quranenc.com/api/v1/translation/sura/french_mokhtasar/${s}`);if(!r.ok)throw new Error(r.status);
- const j=await r.json();const m={};(j.result||[]).forEach(x=>{m[+x.aya]=x.translation});
- if(!Object.keys(m).length)throw new Error('vide');return TF['fr'+s]=m;
-}
-async function enTafsir(s,a){
- const r=await fetch(`https://api.quran.com/api/v4/tafsirs/169/by_ayah/${s}:${a}`);if(!r.ok)throw new Error(r.status);
- const j=await r.json();const html=j.tafsir&&j.tafsir.text;if(!html)throw new Error('vide');
- const doc=new DOMParser().parseFromString(html,'text/html');
- const parts=[...doc.body.querySelectorAll('p,h2,h3')].map(n=>n.textContent.trim()).filter(Boolean);
- return parts.length?parts:[doc.body.textContent.trim()];
-}
-const links=(s,a)=>`<p class="src">Lire aussi sur <a href="https://quranenc.com/fr/browse/french_mokhtasar/${s}#${a}" target="_blank" rel="noopener">QuranEnc (français)</a> ou <a href="https://quran.com/${s}:${a}/tafsirs" target="_blank" rel="noopener">quran.com</a>.</p>`;
-async function toggleTafsir(i,btn){
- const box=$('tf'+i);
- if(!box.hidden){box.hidden=true;btn.setAttribute('aria-expanded','false');btn.textContent='Explication';return}
- box.hidden=false;btn.setAttribute('aria-expanded','true');btn.textContent='Masquer';
- if(box.dataset.done)return;
- const s=S.cur.number,a=S.ayahs[i].n;
- box.innerHTML='<p>Chargement de l’explication…</p>';
- try{const m=await frTafsir(s);const t=m[a];if(!t)throw new Error('absent');
-  box.innerHTML=String(t).split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')+`<p class="src">Source : Al-Mukhtasar, explication abrégée du Coran (Centre Tafsir), traduction française, via QuranEnc.</p>`;
-  box.dataset.done=1;return;
- }catch(e){}
- try{const parts=await enTafsir(s,a);
-  box.innerHTML=`<p class="src" style="margin-top:0">Explication française indisponible, voici le tafsir d'Ibn Kathir (abrégé, en anglais) :</p>`+parts.map(x=>`<p>${esc(x)}</p>`).join('')+`<p class="src">Source : Tafsir Ibn Kathir (abrégé), via quran.com.</p>`;
-  box.dataset.done=1;return;
- }catch(e){}
- box.innerHTML='<p>Impossible de charger l’explication ici (connexion ou page qui bloque Internet).</p>'+links(s,a);
-}
-function highlight(scroll){
- document.querySelectorAll('.ayah.playing').forEach(x=>x.classList.remove('playing'));
- const el=$('a'+S.idx);if(el){el.classList.add('playing');if(scroll)el.scrollIntoView({block:'center'})}
- if(S.cur&&S.idx>=0){$('pSub').textContent=`Verset ${S.idx+1} / ${S.ayahs.length}`;store.set('last',{s:S.cur.number,a:S.idx+1})}
-}
-function setIcon(){$('playIcon').innerHTML=S.playing?'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('playBtn').setAttribute('aria-label',S.playing?'Pause':'Lecture')}
-let errCount=0;
-function showToast(){
- const t=$('toast');const n=S.cur?S.cur.number:1;
- t.innerHTML=`<button id="toastX" aria-label="Fermer">×</button><b>Pas de son ici.</b> Cette page bloque l'audio. Écoutez la sourate sur <a href="https://quran.com/${n}" target="_blank" rel="noopener">quran.com/${n}</a>, ou ouvrez l'application depuis son propre lien.`;
- t.hidden=false;$('toastX').onclick=()=>{t.hidden=true};
-}
-function audioFailed(){
- S.playing=false;setIcon();errCount++;showToast();
- if(!S.audioBlocked){S.audioBlocked=true;if(!$('audioNote'))$('reader').insertAdjacentHTML('afterbegin',audioNote())}
- $('pSub').textContent='Audio indisponible ici';
-}
-function playAt(i,alt){
- if(!S.ayahs.length||i<0)return;
- if(i>=S.ayahs.length){stop();$('pSub').textContent='Sourate terminée';return}
- S.idx=i;highlight(true);
- audio.src=audioUrl(i,alt);audio.playbackRate=+S.speed;
- const p=audio.play();
- if(p&&p.then)p.then(()=>{errCount=0;S.playing=true;setIcon()}).catch(err=>{if(err&&err.name==='NotAllowedError'){S.playing=false;setIcon();$('pSub').textContent='Appuyez sur ▶ pour écouter'}else if(!alt)playAt(i,true);else audioFailed()});
-}
-function stop(){audio.pause();S.playing=false;setIcon()}
-audio.onended=()=>S.repeat?playAt(S.idx):playAt(S.idx+1);
-audio.onpause=()=>{S.playing=false;setIcon()};audio.onplay=()=>{S.playing=true;setIcon()};
-
-$('playBtn').onclick=()=>{if(!S.ayahs.length)return;if(S.playing)audio.pause();else if(S.idx<0)playAt(0);else if(audio.src&&!audio.ended&&audio.currentTime>0)audio.play().catch(audioFailed);else playAt(S.idx)};
-$('prevBtn').onclick=()=>playAt(Math.max(0,S.idx-1));
-$('nextBtn').onclick=()=>playAt(S.idx+1);
-$('repeatBtn').onclick=()=>{S.repeat=!S.repeat;$('repeatBtn').setAttribute('aria-pressed',S.repeat)};
-$('reciterTop').onchange=e=>{S.reciter=e.target.value;store.set('reciter',S.reciter);if(S.playing&&S.idx>=0)playAt(S.idx)};
-$('backBtn').onclick=()=>document.body.classList.remove('reading');
-$('settingsBtn').onclick=()=>{const d=$('settings');if(d.showModal)d.showModal();else d.setAttribute('open','')};
-$('closeSet').onclick=()=>{const d=$('settings');if(d.close)d.close();else d.removeAttribute('open')};
-$('fsSel').onchange=e=>{S.fs=e.target.value;store.set('fs',S.fs);document.documentElement.style.setProperty('--fs',S.fs)};
-$('spSel').onchange=e=>{S.speed=e.target.value;store.set('speed',S.speed);audio.playbackRate=+S.speed};
-const reload=()=>{if(S.cur)openSurah(S.cur.number,S.idx>=0?S.idx+1:undefined);else loadList()};
-$('trSel').onchange=e=>{S.tr=e.target.value;store.set('tr2',S.tr);reload()};
-$('tlSel').onchange=e=>{S.tl=e.target.value;store.set('tl',S.tl);reload()};
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.code==='Space'){e.preventDefault();$('playBtn').click()}else if(e.key==='ArrowRight')$('nextBtn').click();else if(e.key==='ArrowLeft')$('prevBtn').click()});
-
-loadList();
-}
-</script>
+<script src="adhan.min.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
