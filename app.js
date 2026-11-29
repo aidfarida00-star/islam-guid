@@ -888,6 +888,10 @@ $('guideBox').addEventListener('click',e=>{
 });
 try{speechSynthesis.getVoices()}catch(e){}
 
+const RBG=[['bleu','Bleu clair','#e6effa','#13213a'],['gris','Gris clair','#eceef1','#1c1f24'],['creme','Crème','#f8efdc','#2f2418'],['vert','Vert pâle','#e5f3ea','#14302a'],['rose','Rose pâle','#f9e9ee','#33161f'],['blanc','Blanc','#ffffff','#1a1a1a'],['sombre','Sombre','#1b2230','#eef1f6']];
+function setRead(r){document.documentElement.dataset.read=r;store.set('readbg',r);$('rbg').innerHTML=RBG.map(x=>`<button type="button" data-r="${x[0]}" aria-pressed="${x[0]===r}" style="background:${x[2]};color:${x[3]}">${x[1]}</button>`).join('')}
+$('rbg').onclick=e=>{const b=e.target.closest('[data-r]');if(b)setRead(b.dataset.r)};
+setRead(store.get('readbg','bleu'));
 /* ---------- Palettes ---------- */
 const PALS=[['nuit','Bleu nuit','#16365f'],['bordeaux','Bordeaux','#7a1c33'],['violet','Violet','#4b2c91'],['sable','Sable','#8f6a3e'],['noir','Noir et or','#1f2024'],['emeraude','Émeraude','#0b7a5f']];
 function setPal(p){document.documentElement.dataset.pal=p;store.set('pal',p);const m=document.querySelector('meta[name=theme-color]');const c=PALS.find(x=>x[0]===p);if(m&&c)m.content=c[2];renderPals()}

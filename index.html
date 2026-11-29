@@ -6,7 +6,7 @@
 <title>Lire et écouter le Coran</title>
 <meta name="theme-color" content="#064e3b">
 <link rel="manifest" href="manifest.json">
-<script>try{document.documentElement.dataset.pal=JSON.parse(localStorage.getItem("coran.pal"))||"nuit"}catch(e){document.documentElement.dataset.pal="nuit"}</script>
+<script>try{document.documentElement.dataset.read=JSON.parse(localStorage.getItem("coran.readbg"))||"bleu"}catch(e){document.documentElement.dataset.read="bleu"}try{document.documentElement.dataset.pal=JSON.parse(localStorage.getItem("coran.pal"))||"nuit"}catch(e){document.documentElement.dataset.pal="nuit"}</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -239,6 +239,22 @@ ol.steps li,details.card li{margin-bottom:6px}
 .words .w.hid.shown{background:var(--hi);color:var(--ink)}
 .arui h3,.arui p{font-family:Amiri,serif;font-size:20px;line-height:1.8}
 .arui h3{font-size:24px}
+
+/* Fond de lecture des sourates */
+:root[data-read=bleu]{--read:#e6effa;--readink:#13213a;--readmuted:#4a5a72;--readline:#cddbee}
+:root[data-read=gris]{--read:#eceef1;--readink:#1c1f24;--readmuted:#565b63;--readline:#d8dbe0}
+:root[data-read=creme]{--read:#f8efdc;--readink:#2f2418;--readmuted:#6b5a44;--readline:#eadcbe}
+:root[data-read=vert]{--read:#e5f3ea;--readink:#14302a;--readmuted:#4f6b64;--readline:#cbe4d5}
+:root[data-read=rose]{--read:#f9e9ee;--readink:#33161f;--readmuted:#74525c;--readline:#efd3dc}
+:root[data-read=blanc]{--read:#ffffff;--readink:#1a1a1a;--readmuted:#5b5b5b;--readline:#e5e5e5}
+:root[data-read=sombre]{--read:#1b2230;--readink:#eef1f6;--readmuted:#aab3c2;--readline:#2c3546}
+#reader .ayah:not(.playing){background:var(--read,var(--paper));border-color:var(--readline,var(--line))}
+#reader .ayah:not(.playing) .ar{color:var(--readink,var(--ink))}
+#reader .ayah:not(.playing) .tr,#reader .ayah:not(.playing) .tl{color:var(--readmuted,var(--muted))}
+#reader .ayah.playing .ar{color:#2a2008}#reader .ayah.playing .tr,#reader .ayah.playing .tl{color:#5a4a20}
+.rbg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.rbg button{min-height:52px;border-radius:12px;border:2px solid var(--line);font-size:13px;padding:4px}
+.rbg button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 /* Palettes au choix */
 :root[data-pal=nuit]{--grad:linear-gradient(135deg,#0a1a30 0%,#16365f 50%,#1f4e89 100%);--deep:#0a1a30;--teal:#1f4e89;--bg:#f1f4f9;--line:#d8e0ec;--ink:#13213a;--muted:#56627a;--sh1:rgba(10,26,48,.07);--sh2:rgba(10,26,48,.3);--adk:#7fb0ff}
 :root[data-pal=bordeaux]{--grad:linear-gradient(135deg,#3d0b19 0%,#7a1c33 50%,#a3324d 100%);--deep:#3d0b19;--teal:#8a2440;--bg:#faf3f2;--line:#ecd9d8;--ink:#2e1418;--muted:#6e5558;--sh1:rgba(61,11,25,.07);--sh2:rgba(61,11,25,.3);--adk:#f39ab0}
@@ -359,6 +375,8 @@ ol.steps li,details.card li{margin-bottom:6px}
   <h3>Réglages</h3>
   <label>Couleurs de l'application</label>
   <div class="pals" id="pals"></div>
+  <label>Fond de lecture des sourates</label>
+  <div class="rbg" id="rbg"></div>
   <label for="trSel">Traduction</label>
   <select id="trSel">
     <option value="fr">Français (Hamidullah)</option>
