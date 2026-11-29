@@ -424,6 +424,7 @@ function onAny(e){
  if(DIAG.abs+DIAG.rel<5||(DIAG.abs+DIAG.rel)%20===0)diag();
  onOrient(e);
 }
+$('diagCopy').onclick=async()=>{diag();try{await navigator.clipboard.writeText($('diag').textContent);$('diagCopy').textContent='Copié ✓ : collez-le dans le message'}catch(e){$('diagCopy').textContent='Copie impossible : faites une capture d’écran'}};
 /* Carte de la Qibla (Leaflet + OpenStreetMap) */
 const KAABA=[21.4225,39.8262];
 let qmap=null;
