@@ -362,7 +362,8 @@ function nextPrayer(){
  const d=new Date();d.setDate(d.getDate()+1);const t2=times(d);return{k:'fajr',n:'Fajr',at:t2.fajr};
 }
 const until=d=>{const m=Math.max(0,Math.round((d-new Date())/6e4));return m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`${m} min`};
-function hijri(){try{return new Intl.DateTimeFormat('fr-FR-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){return''}}
+const HMONTHS=['mouharram','safar','rabi‘ al-awwal','rabi‘ ath-thani','joumada al-oula','joumada ath-thania','rajab','cha‘bane','ramadan','chawwal','dhou al-qi‘da','dhou al-hijja'];
+let HFMT;function hijri(){try{if(HFMT===undefined){HFMT=null;for(const c of['islamic-umalqura','islamic-civil','islamic']){try{const f=new Intl.DateTimeFormat('en-u-ca-'+c+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});f.format(new Date());HFMT=f;break}catch(e){}}}if(!HFMT)return'';const p={};for(const x of HFMT.formatToParts(new Date()))p[x.type]=x.value;const d=parseInt(p.day,10),m=parseInt(p.month,10),y=parseInt(p.year,10);if(!(d&&m>=1&&m<=12&&y))return'';return `${d} ${HMONTHS[m-1]} ${y}`}catch(e){return''}}
 function renderPrayer(){
  const loc=store.get('loc',null);
  $('methodSel').value=store.get('method','uoif');$('madhabSel').value=store.get('madhab','shafi');
