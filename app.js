@@ -18,7 +18,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const hm=d=>d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 
 const S={data:{},surahs:[],offsets:[],cur:null,ayahs:[],idx:-1,playing:false,repeat:false,audioBlocked:false,rep:0,
- reciter:store.get('reciter','ar.alafasy'),tr:store.get('tr2','fr'),tl:store.get('tl','off'),fs:store.get('fs','1'),speed:store.get('speed','1'),
+ reciter:store.get('reciter','ar.alafasy'),tr:store.get('tr2','fr'),tl:store.get('tl2','on'),fs:store.get('fs','1'),speed:store.get('speed','1'),
  memo:store.get('memo',{on:false,reps:3,from:1,to:0,loop:true,hide:false}),
  favs:store.get('favs',[]),read:store.get('read',{}),days:store.get('days',[])};
 if(!FILES[S.tr])S.tr='fr';
@@ -131,7 +131,7 @@ function renderReader(){
   <button class="chip" id="readBtn">${S.read[s.number]?'Lue ✓':'Marquer comme lue'}</button>
   ${s.number>1?'<button class="chip" id="prevS">‹ Précédente</button>':''}${s.number<114?'<button class="chip" id="nextS">Suivante ›</button>':''}</div>
   ${memoPanel()}</section>
-  ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>`:''}
+  ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>${S.tl==='on'?'<div class="tl" style="text-align:center">Bismi Allahi alrrahmani alrraheemi</div>':''}`:''}
   ${S.ayahs.map((a,i)=>`<article class="ayah" id="a${i}"><div class="ar">${esc(a.ar)}<span class="marker">${a.n}</span></div>
    ${a.tl?`<div class="tl">${esc(a.tl)}</div>`:''}${a.tr?`<div class="tr">${a.n}. ${esc(a.tr)}</div>`:''}
    <div class="arow"><button data-play="${i}">▶ Écouter</button><button class="fav" data-fav="${i}" aria-pressed="${isFav(s.number,a.n)}">${isFav(s.number,a.n)?'★ Favori':'☆ Favori'}</button><button data-mark="${i}">Marque-page</button><button data-share="${i}">Partager</button><button class="tf" data-tf="${i}" aria-expanded="false">Explication</button></div><div class="tafsir" id="tf${i}" hidden></div></article>`).join('')}`;
@@ -305,7 +305,7 @@ $('fsSel').onchange=e=>{S.fs=e.target.value;store.set('fs',S.fs);document.docume
 $('spSel').onchange=e=>{S.speed=e.target.value;store.set('speed',S.speed);audio.playbackRate=+S.speed};
 const reload=()=>{if(S.cur)openSurah(S.cur.number,S.idx>=0?S.idx+1:undefined);else loadList()};
 $('trSel').onchange=e=>{S.tr=e.target.value;store.set('tr2',S.tr);reload()};
-$('tlSel').onchange=e=>{S.tl=e.target.value;store.set('tl',S.tl);reload()};
+$('tlSel').onchange=e=>{S.tl=e.target.value;store.set('tl2',S.tl);reload()};
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(curView!=='coran')return;if(e.code==='Space'){e.preventDefault();$('playBtn').click()}else if(e.key==='ArrowRight')$('nextBtn').click();else if(e.key==='ArrowLeft')$('prevBtn').click()});
 
 /* ---------- Recherche ---------- */
