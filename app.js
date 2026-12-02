@@ -310,6 +310,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
 /* ---------- Recherche ---------- */
 const normAr=s=>s.replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
 const normLat=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’`]/g,"'");
+const normPh=s=>normLat(s).replace(/ee/g,'i').replace(/oo|ou/g,'u').replace(/aa/g,'a').replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');
 let scope='all';
 $('sScope').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;scope=b.dataset.s;$('sScope').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 function markHit(text,q,isAr){
@@ -323,17 +324,18 @@ $('sForm').onsubmit=async e=>{
  box.innerHTML='<p class="empty">Recherche en cours…</p>';
  const isAr=/[؀-ۿ]/.test(raw);
  try{
-  const fr=await getFile('fr');const en=(scope==='all'||scope==='en')&&!isAr?await getFile('en'):null;
-  const qa=normAr(raw),ql=normLat(raw);const hits=[];let total=0;
+  const fr=await getFile('fr');const en=(scope==='all'||scope==='en')&&!isAr?await getFile('en'):null;const tl=(scope==='all'||scope==='tl')&&!isAr?await getFile('tl'):null;
+  const qa=normAr(raw),ql=normLat(raw),qp=normPh(raw);const hits=[];let total=0;
   for(let s=0;s<114;s++)for(let a=0;a<fr[s].verses.length;a++){
    const v=fr[s].verses[a];let where=null;
    if((scope==='all'||scope==='ar')&&isAr&&normAr(v.text).includes(qa))where='ar';
    else if(!isAr&&(scope==='all'||scope==='fr')&&normLat(v.translation).includes(ql))where='fr';
    else if(!isAr&&en&&(scope==='all'||scope==='en')&&normLat(en[s].verses[a].translation).includes(ql))where='en';
-   if(where){total++;if(hits.length<150)hits.push({s:s+1,a:a+1,where,ar:v.text,tr:where==='en'?en[s].verses[a].translation:v.translation})}
+   else if(!isAr&&tl&&qp.length>=3&&normPh(tl[s].verses[a].transliteration).includes(qp))where='tl';
+   if(where){total++;if(hits.length<150)hits.push({s:s+1,a:a+1,where,ar:v.text,tr:where==='en'?en[s].verses[a].translation:where==='tl'?tl[s].verses[a].transliteration:v.translation})}
   }
   if(!total){box.innerHTML=`<p class="empty">Aucun verset trouvé pour « ${esc(raw)} ».</p>`;return}
-  box.innerHTML=`<p class="muted" style="margin-top:0">${total} verset(s) trouvé(s)${total>150?', 150 premiers affichés':''}.</p>`+hits.map(h=>`<div class="res" data-s="${h.s}" data-a="${h.a}" tabindex="0"><div class="ref">${esc(fr[h.s-1].transliteration)} ${h.s}:${h.a}</div><div class="ar-txt" style="font-size:22px">${esc(h.ar)}</div><div class="muted">${markHit(h.tr,ql,isAr)}</div></div>`).join('');
+  box.innerHTML=`<p class="muted" style="margin-top:0">${total} verset(s) trouvé(s)${total>150?', 150 premiers affichés':''}.</p>`+hits.map(h=>`<div class="res" data-s="${h.s}" data-a="${h.a}" tabindex="0"><div class="ref">${esc(fr[h.s-1].transliteration)} ${h.s}:${h.a}</div><div class="ar-txt" style="font-size:22px">${esc(h.ar)}</div><div class="muted">${(h.where==='tl'?'<i>'+esc(h.tr)+'</i>':markHit(h.tr,ql,isAr))}</div></div>`).join('');
  }catch(err){box.innerHTML='<p class="empty">Connexion nécessaire pour la recherche.</p>'}
 };
 $('sRes').onclick=e=>{const r=e.target.closest('.res');if(r)openSurah(+r.dataset.s,+r.dataset.a)};

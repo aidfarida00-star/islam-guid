@@ -374,8 +374,8 @@ ol.steps li,details.card li{margin-bottom:6px}
 
   <section class="view" id="v-recherche"><div class="page">
     <h2 class="t">Rechercher dans le Coran</h2>
-    <form id="sForm" class="card"><div class="row"><input class="field" id="sQ" style="flex:1;min-width:200px" placeholder="Un mot en arabe, français ou anglais" aria-label="Recherche"><button class="btn gold">Chercher</button></div>
-      <div class="row" style="margin-top:10px"><div class="seg" id="sScope"><button type="button" data-s="all" aria-pressed="true">Tout</button><button type="button" data-s="ar" aria-pressed="false">Arabe</button><button type="button" data-s="fr" aria-pressed="false">Français</button><button type="button" data-s="en" aria-pressed="false">Anglais</button></div></div></form>
+    <form id="sForm" class="card"><div class="row"><input class="field" id="sQ" style="flex:1;min-width:200px" placeholder="Un mot en arabe, français, anglais ou en phonétique" aria-label="Recherche"><button class="btn gold">Chercher</button></div>
+      <div class="row" style="margin-top:10px"><div class="seg" id="sScope"><button type="button" data-s="all" aria-pressed="true">Tout</button><button type="button" data-s="ar" aria-pressed="false">Arabe</button><button type="button" data-s="fr" aria-pressed="false">Français</button><button type="button" data-s="en" aria-pressed="false">Anglais</button><button type="button" data-s="tl" aria-pressed="false">Phonétique</button></div></div></form>
     <div class="card" id="sRes"><p class="empty">Exemples : « patience », « paradis », « mercy », « صبر ».</p></div>
   </div></section>
 
@@ -415,13 +415,13 @@ ol.steps li,details.card li{margin-bottom:6px}
   <select id="fsSel"><option value="0.85">Petite</option><option value="1">Normale</option><option value="1.25">Grande</option><option value="1.5">Très grande</option></select>
   <label for="spSel">Vitesse de récitation</label>
   <select id="spSel"><option value="0.75">0,75×</option><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
-  <p class="src" style="text-align:center;margin:8px 0 0">Version 24 · bouton Sourates</p>
+  <p class="src" style="text-align:center;margin:8px 0 0">Version 25 · recherche phonétique</p>
   <div class="tools" style="justify-content:flex-end"><button class="chip primary" id="closeSet">Fermer</button></div>
 </dialog>
 
 <p class="note" id="toast" role="alert" hidden></p>
 <audio id="audio" preload="auto"></audio>
-<script src="adhan.min.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="adhan.min.js?v=25"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
