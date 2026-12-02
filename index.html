@@ -187,6 +187,10 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
 .sgrid button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px}
 .sgrid button.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tbsel{display:flex;flex-wrap:wrap;gap:4px;border-radius:16px;margin-bottom:12px}.tbsel button{font-size:13px}
+.tbcard{text-align:center}.tbtl{text-align:center;font-style:italic;color:var(--teal);margin:6px 0 2px}
+.tbbtn{--p:0deg;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(62vw,230px);height:min(62vw,230px);margin:18px auto 10px;border-radius:50%;border:0;color:#3b2a05;background:radial-gradient(circle at 50% 45%,#fff3c4 0,#f6d47a 45%,#c9952b 100%) padding-box,conic-gradient(var(--teal) var(--p),rgba(0,0,0,.08) 0) border-box;border:10px solid transparent;box-shadow:0 8px 22px rgba(0,0,0,.18);font-weight:700;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+.tbbtn:active{transform:scale(.97)}.tbbtn span{font-size:64px;line-height:1}.tbbtn small{font-size:15px;font-weight:600;opacity:.8}.tbbtn.done{box-shadow:0 0 0 4px var(--teal),0 8px 22px rgba(0,0,0,.18)}
 .dhikr .count{width:72px;height:72px;border-radius:50%;border:0;background:var(--goldgrad);color:#3b2a05;font-size:20px;font-weight:700;flex:none}
 .dhikr.done{opacity:.6}
 .dhikr.done .count{background:var(--teal);color:#fff}
@@ -304,6 +308,7 @@ ol.steps li,details.card li{margin-bottom:6px}
   <a href="#favoris" data-v="favoris">Favoris</a>
   <a href="#khatma" data-v="khatma">Khatma</a>
   <a href="#adhkar" data-v="adhkar">Adhkar</a>
+  <a href="#tasbih" data-v="tasbih">Tasbih</a>
 </nav>
 
 <div class="views">
@@ -385,6 +390,14 @@ ol.steps li,details.card li{margin-bottom:6px}
   <section class="view" id="v-adhkar"><div class="page"><h2 class="t">Adhkar du matin et du soir</h2>
     <div class="row" style="margin-bottom:14px"><div class="seg" id="adhSeg"><button type="button" data-a="matin" aria-pressed="true">Matin</button><button type="button" data-a="soir" aria-pressed="false">Soir</button></div><button class="btn" id="adhReset">Remettre à zéro</button></div>
     <div id="adhList"></div></div></section>
+  <section class="view" id="v-tasbih"><div class="page"><h2 class="t">Tasbih</h2>
+    <div class="seg tbsel" id="tbSel"></div>
+    <div class="card tbcard"><div class="ar-txt" id="tbAr" style="text-align:center"></div><p class="tbtl" id="tbTl"></p><p class="muted" id="tbFr" style="text-align:center;margin:0"></p>
+      <button class="tbbtn" id="tbBtn" aria-label="Compter"><span id="tbCount">0</span><small id="tbOf"></small></button>
+      <p class="muted" id="tbTot" style="text-align:center;margin:0 0 10px"></p>
+      <div class="row" style="justify-content:center;gap:10px"><div class="seg" id="tbGoal"><button type="button" data-g="33">33</button><button type="button" data-g="99">99</button><button type="button" data-g="100">100</button><button type="button" data-g="0">Libre</button></div><button class="btn sm" id="tbReset" type="button">Remettre à zéro</button></div>
+      <label class="row" style="justify-content:center;margin-top:12px;gap:8px;font-size:14px"><input type="checkbox" id="tbVib"> Vibrer à chaque appui</label>
+    </div><p class="src">Touchez le grand cercle à chaque dhikr. Le téléphone vibre fort quand l’objectif est atteint. Le compte est gardé même si vous fermez l’application.</p></div></section>
 </div>
 
 <footer class="player">
@@ -414,17 +427,19 @@ ol.steps li,details.card li{margin-bottom:6px}
   <select id="tlSel"><option value="on">Afficher sous l’arabe</option><option value="off">Masquer</option></select>
   <label for="fsSel">Taille du texte</label>
   <select id="fsSel"><option value="0.85">Petite</option><option value="1">Normale</option><option value="1.25">Grande</option><option value="1.5">Très grande</option></select>
+  <label for="sigIn">Votre signature sur les images partagées (facultatif)</label>
+  <input class="field" id="sigIn" maxlength="60" placeholder="Ex. : Partagé par Farida" style="width:100%">
   <label for="wbSel">Surligner mot à mot pendant la récitation</label>
   <select id="wbSel"><option value="on">Oui (si le récitateur le permet)</option><option value="off">Non</option></select>
   <label for="spSel">Vitesse de récitation</label>
   <select id="spSel"><option value="0.75">0,75×</option><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
-  <p class="src" style="text-align:center;margin:8px 0 0">Version 28 · mises à jour plus rapides</p>
+  <p class="src" style="text-align:center;margin:8px 0 0">Version 29 · tasbih, hors ligne, image signée</p>
   <div class="tools" style="justify-content:flex-end"><button class="chip primary" id="closeSet">Fermer</button></div>
 </dialog>
 
 <p class="note" id="toast" role="alert" hidden></p>
 <audio id="audio" preload="auto"></audio>
-<script src="adhan.min.js?v=28"></script>
-<script src="app.js?v=28"></script>
+<script src="adhan.min.js?v=29"></script>
+<script src="app.js?v=29"></script>
 </body>
 </html>

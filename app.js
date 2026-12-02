@@ -39,7 +39,7 @@ async function getFile(key){
 }
 
 /* ---------- Navigation par onglets ---------- */
-const VIEWS=['accueil','coran','salat','priere','ramadan','calendrier','zakat','recherche','favoris','khatma','adhkar'];
+const VIEWS=['accueil','coran','salat','priere','ramadan','calendrier','zakat','recherche','favoris','khatma','adhkar','tasbih'];
 let curView='';
 function show(v){
  if(!VIEWS.includes(v))v='accueil';
@@ -53,6 +53,7 @@ function show(v){
  if(v==='favoris')renderFavs();
  if(v==='khatma')renderKhatma();
  if(v==='adhkar')renderAdhkar();
+ if(v==='tasbih')renderTasbih();
  if(v==='calendrier')renderCal();
  if(v==='salat')renderGuide();
  if(v==='ramadan')renderRamadan();
@@ -130,6 +131,7 @@ function renderReader(){
   <div class="tools"><button class="chip primary" id="playAll">Écouter la sourate</button>
   <button class="chip" id="memoBtn" aria-pressed="${S.memo.on}">${S.memo.on?'Mémorisation activée':'Mode mémorisation'}</button>
   <button class="chip" id="readBtn">${S.read[s.number]?'Lue ✓':'Marquer comme lue'}</button>
+  ${isSurahRec()?'':`<button class="chip" id="dlBtn">${dlLabel(s.number)}</button>`}
   ${s.number>1?'<button class="chip" id="prevS">‹ Précédente</button>':''}${s.number<114?'<button class="chip" id="nextS">Suivante ›</button>':''}</div>
   ${memoPanel()}</section>
   ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>${S.tl==='on'?'<div class="tl" style="text-align:center">Bismi Allahi alrrahmani alrraheemi</div>':''}`:''}
@@ -140,6 +142,7 @@ function renderReader(){
  $('playAll').onclick=()=>playAt(S.memo.on?Math.max(0,(S.memo.from||1)-1):0);
  $('memoBtn').onclick=()=>{S.memo.on=!S.memo.on;saveMemo();$('memoBtn').setAttribute('aria-pressed',S.memo.on);$('memoBtn').textContent=S.memo.on?'Mémorisation activée':'Mode mémorisation';$('memoPanel').hidden=!S.memo.on;$('reader').classList.toggle('hidear',S.memo.on&&S.memo.hide)};
  $('readBtn').onclick=()=>{toggleRead(s.number);$('readBtn').textContent=S.read[s.number]?'Lue ✓':'Marquer comme lue'};
+ if($('dlBtn'))$('dlBtn').onclick=()=>dlSurah(s.number);
  const upd=()=>{S.memo.reps=+$('mReps').value;S.memo.from=Math.max(1,Math.min(+$('mFrom').value||1,s.count));S.memo.to=Math.max(S.memo.from,Math.min(+$('mTo').value||s.count,s.count));S.memo.loop=$('mLoop').checked;S.memo.hide=$('mHide').checked;saveMemo();$('reader').classList.toggle('hidear',S.memo.on&&S.memo.hide)};
  ['mReps','mFrom','mTo','mLoop','mHide'].forEach(id=>$(id).onchange=upd);
  if($('prevS'))$('prevS').onclick=()=>openSurah(s.number-1);
@@ -1139,29 +1142,105 @@ async function findMosques(){
 }
 
 /* ---------- Partager un verset en image ---------- */
+const SITE='aidfarida00-star.github.io/islam-guid';
+async function drawSignature(x,W,H){
+ try{await document.fonts.load("900 52px 'Cinzel Decorative'")}catch(e){}
+ const bx=90,by=H-250,bw=W-180,bh=170;
+ x.save();x.fillStyle='rgba(0,0,0,.28)';x.strokeStyle='#e8be5a';x.lineWidth=2.5;
+ x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh,28);else x.rect(bx,by,bw,bh);x.fill();x.stroke();
+ let logo=null;try{logo=new Image();logo.src='icon-192.png';await logo.decode()}catch(e){logo=null}
+ const lx=bx+30,ly=by+(bh-110)/2;
+ if(logo){x.save();x.beginPath();if(x.roundRect)x.roundRect(lx,ly,110,110,24);else x.rect(lx,ly,110,110);x.clip();x.drawImage(logo,lx,ly,110,110);x.restore()}
+ const tx=lx+(logo?135:0);x.textAlign='left';x.direction='ltr';
+ const gr=x.createLinearGradient(0,by+20,0,by+80);gr.addColorStop(0,'#fff3c4');gr.addColorStop(.5,'#f6d47a');gr.addColorStop(1,'#c9952b');
+ x.fillStyle=gr;x.font="900 50px 'Cinzel Decorative', Amiri, serif";x.fillText('L’Aube de l’Islam',tx,by+72);
+ x.fillStyle='rgba(255,255,255,.92)';x.font='500 27px Inter, sans-serif';x.fillText('Coran · Prière · Qibla · Application gratuite',tx,by+112);
+ x.fillStyle='#e8be5a';x.font='600 26px Inter, sans-serif';x.fillText(SITE,tx,by+147);
+ const sig=(store.get('sig','')||'').trim();
+ if(sig){x.textAlign='center';x.fillStyle='rgba(255,255,255,.75)';x.font='italic 26px Inter, sans-serif';x.fillText(sig.slice(0,60),W/2,H-50)}
+ x.restore();
+}
 async function shareVerse(s,a){
  let d;try{d=await getFile(S.tr==='none'?'fr':S.tr)}catch(e){return}
  const c=d[s-1],v=c.verses[a-1];if(!v)return;
- try{await document.fonts.load('48px Amiri');await document.fonts.load('600 30px Inter')}catch(e){}
+ try{await document.fonts.load('48px Amiri',v.text);await document.fonts.load('600 30px Inter',(v.translation||'')+c.transliteration)}catch(e){}
  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  const cs=getComputedStyle(document.documentElement);const deep=(cs.getPropertyValue('--deep')||'#0a1a30').trim()||'#0a1a30',mid=(cs.getPropertyValue('--teal')||'#1f4e89').trim()||'#1f4e89';
  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,deep);g.addColorStop(1,mid);x.fillStyle=g;x.fillRect(0,0,W,H);
  x.strokeStyle='#e8be5a';x.lineWidth=4;x.strokeRect(40,40,W-80,H-80);x.lineWidth=1.5;x.strokeRect(56,56,W-112,H-112);
  const wrap=(txt,maxW,font)=>{x.font=font;const ws=txt.split(' '),lines=[];let l='';ws.forEach(w=>{const t=l?l+' '+w:w;if(x.measureText(t).width>maxW&&l){lines.push(l);l=w}else l=t});if(l)lines.push(l);return lines};
- let size=64,arL;do{arL=wrap(v.text,W-200,`${size}px Amiri, serif`);size-=4}while(arL.length*size*1.9>620&&size>30);size+=4;
+ let size=64,arL;do{arL=wrap(v.text,W-200,`${size}px Amiri, serif`);size-=4}while(arL.length*size*1.9>560&&size>30);size+=4;
  const trSize=v.translation&&v.translation.length>260?28:34;const trL=v.translation?wrap(v.translation,W-220,`${trSize}px Inter, sans-serif`):[];
- const total=arL.length*size*1.9+40+trL.length*trSize*1.45;let y=(H-total)/2+size;
+ const total=arL.length*size*1.9+40+trL.length*trSize*1.45;let y=Math.max(110,(H-280-total)/2)+size;
  x.fillStyle='#ffffff';x.textAlign='center';x.direction='rtl';x.font=`${size}px Amiri, serif`;arL.forEach(l=>{x.fillText(l,W/2,y);y+=size*1.9});
  x.direction='ltr';x.fillStyle='rgba(255,255,255,.85)';x.font=`${trSize}px Inter, sans-serif`;y+=10;trL.forEach(l=>{x.fillText(l,W/2,y);y+=trSize*1.45});
- x.fillStyle='#e8be5a';x.font='600 30px Inter, sans-serif';x.fillText(`${c.transliteration} · ${s}:${a}`,W/2,H-150);
- x.fillStyle='rgba(255,255,255,.6)';x.font='24px Inter, sans-serif';x.fillText('L’Aube de l’Islam · فجر الإسلام',W/2,H-100);
+ x.fillStyle='#e8be5a';x.font='600 30px Inter, sans-serif';x.fillText(`${c.transliteration} · ${s}:${a}`,W/2,H-300);
+ await drawSignature(x,W,H);
  cv.toBlob(async b=>{
   const file=new File([b],`verset-${s}-${a}.png`,{type:'image/png'});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Verset du Coran',text:`${c.transliteration} ${s}:${a}`});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Verset du Coran',text:`${c.transliteration} ${s}:${a} · L’Aube de l’Islam, application gratuite : https://${SITE}`});return}}catch(e){if(e&&e.name==='AbortError')return}
   const url=URL.createObjectURL(b);
   showToast(`<b>Image du verset</b><br><img src="${url}" alt="" style="width:100%;border-radius:10px;margin:8px 0"><a class="btn gold" href="${url}" download="verset-${s}-${a}.png">Télécharger l’image</a>`);
  },'image/png');
 }
+
+/* ---------- Tasbih (chapelet électronique) ---------- */
+const TASB=[['subhan','سُبْحَانَ اللَّهِ','Soubhâna llâh','Gloire à Allah'],['hamd','الْحَمْدُ لِلَّهِ','Al-hamdou lillâh','Louange à Allah'],['akbar','اللَّهُ أَكْبَرُ','Allâhou akbar','Allah est le plus grand'],['tahlil','لَا إِلَهَ إِلَّا اللَّهُ','Lâ ilâha illa llâh','Il n’y a de divinité qu’Allah'],['istighfar','أَسْتَغْفِرُ اللَّهَ','Astaghfirou llâh','Je demande pardon à Allah'],['salat','اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ','Allâhoumma salli ‘alâ Mouhammad','Ô Allah, prie sur Muhammad'],['hawqala','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ','Lâ hawla wa lâ qouwwata illâ billâh','Il n’y a de force ni de puissance qu’en Allah']];
+function tasbState(){return store.get('tasb',{k:'subhan',goal:33,c:{},tot:{}})}
+function renderTasbih(){
+ const st=tasbState();const d=TASB.find(x=>x[0]===st.k)||TASB[0];const c=st.c[d[0]]||0,tot=st.tot[d[0]]||0;
+ $('tbSel').innerHTML=TASB.map(x=>`<button type="button" data-k="${x[0]}" aria-pressed="${x[0]===d[0]}">${esc(x[2])}</button>`).join('');
+ $('tbGoal').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===st.goal));
+ $('tbAr').textContent=d[1];$('tbTl').textContent=d[2];$('tbFr').textContent=d[3];
+ $('tbCount').textContent=c;$('tbOf').textContent=st.goal?`sur ${st.goal}`:'sans limite';
+ $('tbTot').textContent=`Total pour ce dhikr : ${tot}`;
+ const pct=st.goal?Math.min(1,c/st.goal):0;$('tbBtn').style.setProperty('--p',(pct*360)+'deg');
+ $('tbBtn').classList.toggle('done',!!st.goal&&c>=st.goal);
+}
+function vib(p){try{if(store.get('tbVib',true)&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+$('tbBtn').onclick=()=>{const st=tasbState();const k=st.k;st.c[k]=(st.c[k]||0)+1;st.tot[k]=(st.tot[k]||0)+1;
+ if(st.goal&&st.c[k]===st.goal)vib([80,60,80,60,200]);else if(st.goal&&st.c[k]>st.goal&&st.c[k]%st.goal===0)vib([80,60,200]);else vib(18);
+ store.set('tasb',st);renderTasbih()};
+$('tbSel').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const st=tasbState();st.k=b.dataset.k;store.set('tasb',st);renderTasbih()};
+$('tbGoal').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const st=tasbState();st.goal=+b.dataset.g;store.set('tasb',st);renderTasbih()};
+$('tbReset').onclick=()=>{const st=tasbState();st.c[st.k]=0;store.set('tasb',st);vib(40);renderTasbih()};
+$('tbVib').checked=store.get('tbVib',true);$('tbVib').onchange=e=>{store.set('tbVib',e.target.checked)};
+
+/* ---------- Écoute hors ligne : télécharger une sourate ---------- */
+const AUD_CACHE='coran-audio';
+const dlKey=n=>S.reciter+':'+n;
+function dlLabel(n){const d=store.get('dl',{})[dlKey(n)];return d?`⬇ Hors ligne ✓${d.mb?' ('+d.mb+' Mo)':''}`:'⬇ Télécharger (hors ligne)'}
+let dlBusy=false;
+async function dlSurah(n){
+ const btn=$('dlBtn');if(!btn||dlBusy)return;
+ const all=store.get('dl',{});const key=dlKey(n);
+ if(!('caches' in window)){showToast('Ce téléphone ne permet pas le téléchargement.');return}
+ if(all[key]){
+  if(!confirmInline(btn,'Supprimer le téléchargement ?'))return;
+  try{const c=await caches.open(AUD_CACHE);for(const u of all[key].urls||[])await c.delete(u)}catch(e){}
+  delete all[key];store.set('dl',all);btn.textContent=dlLabel(n);return;
+ }
+ if(!navigator.onLine){showToast('Connectez-vous à Internet pour télécharger.');return}
+ dlBusy=true;
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ if(!S.wb){const w=await loadWords(n);if(w&&S.cur&&S.cur.number===n){S.wb=w;applyWords()}}
+ const urls=S.ayahs.map((a,i)=>audioUrl(i,false));const c=await caches.open(AUD_CACHE);let bytes=0,ok=0,known=true;
+ for(let i=0;i<urls.length;i++){
+  btn.textContent=`Téléchargement… ${i+1}/${urls.length}`;
+  try{
+   let r;try{r=await fetch(urls[i],{mode:'cors'})}catch(e){r=null}
+   if(!r||!(r.ok)){r=await fetch(urls[i],{mode:'no-cors'});known=false}
+   if(r.ok){const b=await r.clone().blob();bytes+=b.size;await c.put(urls[i],r);ok++}
+   else if(r.type==='opaque'){await c.put(urls[i],r);ok++}
+  }catch(e){}
+ }
+ dlBusy=false;
+ if(ok<urls.length){showToast(`Téléchargement incomplet (${ok}/${urls.length}). Réessayez avec une bonne connexion.`);btn.textContent=dlLabel(n);if(!ok)return}
+ all[key]={urls,mb:known&&bytes?Math.round(bytes/1048576*10)/10:0};store.set('dl',all);btn.textContent=dlLabel(n);
+ if(ok===urls.length)showToast(`<b>Sourate téléchargée.</b> Vous pouvez l’écouter sans Internet avec ce récitateur.${all[key].mb?' Taille : '+String(all[key].mb).replace('.',',')+' Mo.':''}`);
+}
+function confirmInline(btn,txt){if(btn.dataset.ask==='1'){btn.dataset.ask='';return true}btn.dataset.ask='1';btn.textContent=txt+' (touchez encore)';setTimeout(()=>{if(btn.dataset.ask==='1'){btn.dataset.ask='';btn.textContent=dlLabel(S.cur?S.cur.number:0)}},3500);return false}
+$('sigIn').value=store.get('sig','');$('sigIn').onchange=e=>store.set('sig',e.target.value.trim());
 
 /* ---------- Palettes ---------- */
 const PALS=[['nuit','Bleu nuit','#16365f'],['bordeaux','Bordeaux','#7a1c33'],['violet','Violet','#4b2c91'],['sable','Sable','#8f6a3e'],['noir','Noir et or','#1f2024'],['emeraude','Émeraude','#0b7a5f']];
