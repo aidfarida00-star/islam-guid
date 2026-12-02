@@ -48,7 +48,6 @@ function show(v){
  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  const t=document.querySelector(`#tabs a[data-v="${v}"]`);if(t)$('tabs').scrollLeft=Math.max(0,t.offsetLeft-40);
  document.querySelector('#v-'+v).scrollTop=0;
- $('backBtn').style.visibility=v==='coran'?'':'hidden';
  if(v==='accueil')renderHome();
  if(v==='priere'){renderPrayer();diag();if(S.qibla!=null&&!DIAG.start&&!/iPhone|iPad|iPod/.test(navigator.userAgent))startCompass()}
  if(v==='favoris')renderFavs();
@@ -298,7 +297,7 @@ $('prevBtn').onclick=()=>{if(isSurahRec()){audio.currentTime=Math.max(0,audio.cu
 $('nextBtn').onclick=()=>{if(isSurahRec()){audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);return}playAt(S.idx+1)};
 $('repeatBtn').onclick=()=>{S.repeat=!S.repeat;$('repeatBtn').setAttribute('aria-pressed',S.repeat)};
 $('reciterTop').onchange=e=>{S.reciter=e.target.value;store.set('reciter',S.reciter);if(isSurahRec())showToast('<b>'+esc(e.target.selectedOptions[0].text)+'</b> : la sourate est lue en entier, sans surligner les versets. Les boutons ⏮ ⏭ reculent ou avancent de 10 secondes. Le mode mémorisation verset par verset utilise les autres récitateurs.');if(S.playing&&S.idx>=0)playAt(S.idx)};
-$('backBtn').onclick=()=>document.body.classList.remove('reading');
+$('backBtn').onclick=()=>{document.body.classList.remove('reading');if(curView!=='coran')go('coran')};
 $('settingsBtn').onclick=()=>{const d=$('settings');if(d.showModal)d.showModal();else d.setAttribute('open','')};
 $('closeSet').onclick=()=>{const d=$('settings');if(d.close)d.close();else d.removeAttribute('open')};
 $('fsSel').onchange=e=>{S.fs=e.target.value;store.set('fs',S.fs);document.documentElement.style.setProperty('--fs',S.fs)};
