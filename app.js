@@ -18,14 +18,14 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const hm=d=>d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 
 const S={data:{},surahs:[],offsets:[],cur:null,ayahs:[],idx:-1,playing:false,repeat:false,audioBlocked:false,rep:0,
- reciter:store.get('reciter','ar.alafasy'),tr:store.get('tr2','fr'),tl:store.get('tl2','on'),fs:store.get('fs','1'),speed:store.get('speed','1'),
+ reciter:store.get('reciter','ar.alafasy'),tr:store.get('tr2','fr'),tl:store.get('tl2','on'),wbOn:store.get('wb','on'),fs:store.get('fs','1'),speed:store.get('speed','1'),
  memo:store.get('memo',{on:false,reps:3,from:1,to:0,loop:true,hide:false}),
  favs:store.get('favs',[]),read:store.get('read',{}),days:store.get('days',[])};
 if(!FILES[S.tr])S.tr='fr';
 const audio=$('audio');
 
 $('reciterTop').innerHTML=RECITERS.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('');
-$('reciterTop').value=S.reciter;$('trSel').value=S.tr;$('tlSel').value=S.tl;$('fsSel').value=S.fs;$('spSel').value=S.speed;
+$('reciterTop').value=S.reciter;$('trSel').value=S.tr;$('tlSel').value=S.tl;$('fsSel').value=S.fs;$('spSel').value=S.speed;$('wbSel').value=S.wbOn;
 document.documentElement.style.setProperty('--fs',S.fs);
 const typeFr=t=>t==='meccan'?'Mecquoise':'Médinoise';
 
@@ -86,6 +86,7 @@ $('q').oninput=renderList;
 /* ---------- Lecteur de sourate ---------- */
 function audioUrl(i,alt){
  const r=RECITERS.find(x=>x[0]===S.reciter)||RECITERS[0];
+ const wv=!alt&&S.wb&&S.wb[S.ayahs[i].n];if(wv&&wv.url)return wv.url;
  if(alt){const p=n=>String(n).padStart(3,'0');return `https://everyayah.com/data/${r[3]}/${p(S.cur.number)}${p(S.ayahs[i].n)}.mp3`}
  const g=S.offsets[S.cur.number-1]+S.ayahs[i].n;
  return `https://cdn.islamic.network/quran/audio/${r[2]}/${r[0]}/${g}.mp3`;
@@ -104,6 +105,7 @@ async function openSurah(n,startAyah){
   S.cur=S.surahs[n-1];S.idx=-1;
   S.ayahs=c.verses.map((v,i)=>({n:v.id,ar:v.text,tr:v.translation,tl:tl?tl[n-1].verses[i].transliteration:null}));
   renderReader();renderList();
+  S.wb=null;const rc=S.reciter;loadWords(n).then(w=>{if(tok!==loadToken||!w||S.reciter!==rc)return;S.wb=w;applyWords()});
   const li=$('list').querySelector(`[data-n="${n}"]`);if(li)li.scrollIntoView({block:'nearest'});
   $('pTitle').textContent=`${n}. ${S.cur.tname}`;$('pSub').textContent='Prêt à écouter';
   if(startAyah&&startAyah<=S.ayahs.length){S.idx=startAyah-1;highlight(true)}else $('main').scrollTop=0;
@@ -131,7 +133,7 @@ function renderReader(){
   ${s.number>1?'<button class="chip" id="prevS">‹ Précédente</button>':''}${s.number<114?'<button class="chip" id="nextS">Suivante ›</button>':''}</div>
   ${memoPanel()}</section>
   ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>${S.tl==='on'?'<div class="tl" style="text-align:center">Bismi Allahi alrrahmani alrraheemi</div>':''}`:''}
-  ${S.ayahs.map((a,i)=>`<article class="ayah" id="a${i}"><div class="ar">${esc(a.ar)}<span class="marker">${a.n}</span></div>
+  ${S.ayahs.map((a,i)=>`<article class="ayah" id="a${i}"><div class="ar">${arHtml(a)}</div>
    ${a.tl?`<div class="tl">${esc(a.tl)}</div>`:''}${a.tr?`<div class="tr">${a.n}. ${esc(a.tr)}</div>`:''}
    <div class="arow"><button data-play="${i}">▶ Écouter</button><button class="fav" data-fav="${i}" aria-pressed="${isFav(s.number,a.n)}">${isFav(s.number,a.n)?'★ Favori':'☆ Favori'}</button><button data-mark="${i}">Marque-page</button><button data-share="${i}">Partager</button><button class="tf" data-tf="${i}" aria-expanded="false">Explication</button></div><div class="tafsir" id="tf${i}" hidden></div></article>`).join('')}`;
  $('reader').classList.toggle('hidear',S.memo.on&&S.memo.hide);
@@ -279,6 +281,49 @@ function playAt(i,alt){
  const p=audio.play();
  if(p&&p.then)p.then(()=>{S.playing=true;setIcon()}).catch(err=>{if(err&&err.name==='NotAllowedError'){S.playing=false;setIcon();$('pSub').textContent='Appuyez sur ▶ pour écouter'}else if(!alt)playAt(i,true);else audioFailed()});
 }
+/* ---------- Surlignage mot à mot (horaires de quran.com) ---------- */
+const QC={'ar.alafasy':7,'ar.abdulbasitmurattal':2,'ar.husary':6,'ar.minshawi':9,'ar.abdurrahmaansudais':3,'ar.shaatree':4,'ar.saoodshuraym':10};
+const WBC={};
+async function loadWords(n){
+ const id=QC[S.reciter];if(!id||S.wbOn!=='on')return null;
+ const key=id+':'+n;if(WBC[key])return WBC[key];
+ try{
+  const r=await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${n}?words=true&word_fields=text_uthmani&audio=${id}&per_page=300`);
+  if(!r.ok)return null;const j=await r.json();if(!j||!Array.isArray(j.verses))return null;
+  const out={};
+  for(const v of j.verses){
+   const num=+String(v.verse_key||'').split(':')[1];const au=v.audio||{};
+   if(!num||!au.url||!Array.isArray(au.segments)||!au.segments.length||!Array.isArray(v.words))continue;
+   const words=v.words.filter(w=>w.char_type_name==='word'&&w.text_uthmani).map(w=>({p:+w.position,t:w.text_uthmani}));
+   let segs=au.segments.filter(x=>Array.isArray(x)&&x.length>=3).map(x=>[+x[x.length-3],+x[x.length-2],+x[x.length-1]]).filter(x=>x.every(isFinite));
+   if(!words.length||!segs.length)continue;
+   if(Math.min(...segs.map(x=>x[0]))===0)segs=segs.map(x=>[x[0]+1,x[1],x[2]]);
+   const url=/^https?:/.test(au.url)?au.url:(au.url.startsWith('//')?'https:'+au.url:'https://verses.quran.com/'+au.url.replace(/^\//,''));
+   out[num]={url,words,segs};
+  }
+  if(!Object.keys(out).length)return null;
+  WBC[key]=out;return out;
+ }catch(e){return null}
+}
+function arHtml(a){
+ const w=S.wb&&S.wb[a.n];
+ const body=w?w.words.map(x=>`<span class="w" data-w="${x.p}">${esc(x.t)}</span>`).join(' '):esc(a.ar);
+ return body+`<span class="marker">${a.n}</span>`;
+}
+function applyWords(){S.ayahs.forEach((a,i)=>{const el=document.querySelector('#a'+i+' .ar');if(el)el.innerHTML=arHtml(a)})}
+let wbRaf=0,wbLast=null;
+function wbTick(){
+ wbRaf=0;if(!S.playing||!S.wb||S.idx<0||isSurahRec())return clearWord();
+ const a=S.ayahs[S.idx];const w=a&&S.wb[a.n];
+ if(!w||audio.src!==w.url){clearWord();return}
+ const t=audio.currentTime*1000;const sg=w.segs.find(x=>t>=x[1]&&t<x[2]);
+ const el=sg?document.querySelector(`#a${S.idx} .w[data-w="${sg[0]}"]`):null;
+ if(el!==wbLast){if(wbLast)wbLast.classList.remove('on');if(el)el.classList.add('on');wbLast=el}
+ wbRaf=requestAnimationFrame(wbTick);
+}
+function clearWord(){if(wbLast)wbLast.classList.remove('on');wbLast=null}
+audio.addEventListener('play',()=>{if(!wbRaf)wbRaf=requestAnimationFrame(wbTick)});
+audio.addEventListener('pause',clearWord);audio.addEventListener('ended',clearWord);
 function stop(){audio.pause();S.playing=false;setIcon()}
 audio.onended=()=>{
  if(isSurahRec()){if(S.repeat){audio.currentTime=0;audio.play().catch(()=>{});return}stop();$('pSub').textContent='Sourate terminée';if(!S.read[S.cur.number]){toggleRead(S.cur.number);if($('readBtn'))$('readBtn').textContent='Lue ✓'}return}
@@ -296,11 +341,12 @@ $('playBtn').onclick=()=>{if(!S.ayahs.length){const l=store.get('last',null);if(
 $('prevBtn').onclick=()=>{if(isSurahRec()){audio.currentTime=Math.max(0,audio.currentTime-10);return}playAt(Math.max(0,S.idx-1))};
 $('nextBtn').onclick=()=>{if(isSurahRec()){audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);return}playAt(S.idx+1)};
 $('repeatBtn').onclick=()=>{S.repeat=!S.repeat;$('repeatBtn').setAttribute('aria-pressed',S.repeat)};
-$('reciterTop').onchange=e=>{S.reciter=e.target.value;store.set('reciter',S.reciter);if(isSurahRec())showToast('<b>'+esc(e.target.selectedOptions[0].text)+'</b> : la sourate est lue en entier, sans surligner les versets. Les boutons ⏮ ⏭ reculent ou avancent de 10 secondes. Le mode mémorisation verset par verset utilise les autres récitateurs.');if(S.playing&&S.idx>=0)playAt(S.idx)};
+$('reciterTop').onchange=e=>{S.reciter=e.target.value;store.set('reciter',S.reciter);S.wb=null;if(S.cur&&S.ayahs.length){applyWords();const cn=S.cur.number,tk=loadToken,rc=S.reciter;loadWords(cn).then(w=>{if(tk!==loadToken||!w||!S.cur||S.cur.number!==cn||S.reciter!==rc)return;S.wb=w;applyWords()})}if(isSurahRec())showToast('<b>'+esc(e.target.selectedOptions[0].text)+'</b> : la sourate est lue en entier, sans surligner les versets. Les boutons ⏮ ⏭ reculent ou avancent de 10 secondes. Le mode mémorisation verset par verset utilise les autres récitateurs.');if(S.playing&&S.idx>=0)playAt(S.idx)};
 $('backBtn').onclick=()=>{document.body.classList.remove('reading');if(curView!=='coran')go('coran')};
 $('settingsBtn').onclick=()=>{const d=$('settings');if(d.showModal)d.showModal();else d.setAttribute('open','')};
 $('closeSet').onclick=()=>{const d=$('settings');if(d.close)d.close();else d.removeAttribute('open')};
 $('fsSel').onchange=e=>{S.fs=e.target.value;store.set('fs',S.fs);document.documentElement.style.setProperty('--fs',S.fs)};
+$('wbSel').onchange=e=>{S.wbOn=e.target.value;store.set('wb',S.wbOn);if(S.cur)openSurah(S.cur.number,S.idx>=0?S.idx+1:undefined)};
 $('spSel').onchange=e=>{S.speed=e.target.value;store.set('speed',S.speed);audio.playbackRate=+S.speed};
 const reload=()=>{if(S.cur)openSurah(S.cur.number,S.idx>=0?S.idx+1:undefined);else loadList()};
 $('trSel').onchange=e=>{S.tr=e.target.value;store.set('tr2',S.tr);reload()};

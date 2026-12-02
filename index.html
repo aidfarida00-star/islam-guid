@@ -202,6 +202,7 @@ footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bott
 .memo label.ck{flex-wrap:nowrap;align-items:flex-start}.memo label.ck input{width:22px;height:22px;flex:none;margin:2px 0 0}
 .hidear .ayah .ar{filter:blur(9px);cursor:pointer;transition:filter .2s}
 .hidear .ayah .ar.show{filter:none}
+.ayah .ar .w{border-radius:6px;transition:background .15s}.ayah .ar .w.on{background:rgba(201,149,43,.45);box-shadow:0 0 0 3px rgba(201,149,43,.45)}
 .hidear .ayah .tl{filter:blur(6px)}.hidear .ayah .ar.show+.tl{filter:none}
 .arow button.fav[aria-pressed=true]{background:var(--goldgrad);color:#3b2a05;border:0}
 .empty{padding:30px 10px;text-align:center;color:var(--muted)}
@@ -413,15 +414,17 @@ ol.steps li,details.card li{margin-bottom:6px}
   <select id="tlSel"><option value="on">Afficher sous l’arabe</option><option value="off">Masquer</option></select>
   <label for="fsSel">Taille du texte</label>
   <select id="fsSel"><option value="0.85">Petite</option><option value="1">Normale</option><option value="1.25">Grande</option><option value="1.5">Très grande</option></select>
+  <label for="wbSel">Surligner mot à mot pendant la récitation</label>
+  <select id="wbSel"><option value="on">Oui (si le récitateur le permet)</option><option value="off">Non</option></select>
   <label for="spSel">Vitesse de récitation</label>
   <select id="spSel"><option value="0.75">0,75×</option><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
-  <p class="src" style="text-align:center;margin:8px 0 0">Version 25 · recherche phonétique</p>
+  <p class="src" style="text-align:center;margin:8px 0 0">Version 26 · mot à mot</p>
   <div class="tools" style="justify-content:flex-end"><button class="chip primary" id="closeSet">Fermer</button></div>
 </dialog>
 
 <p class="note" id="toast" role="alert" hidden></p>
 <audio id="audio" preload="auto"></audio>
-<script src="adhan.min.js?v=25"></script>
-<script src="app.js?v=25"></script>
+<script src="adhan.min.js?v=26"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>
