@@ -1240,6 +1240,8 @@ async function dlSurah(n){
  if(ok===urls.length)showToast(`<b>Sourate téléchargée.</b> Vous pouvez l’écouter sans Internet avec ce récitateur.${all[key].mb?' Taille : '+String(all[key].mb).replace('.',',')+' Mo.':''}`);
 }
 function confirmInline(btn,txt){if(btn.dataset.ask==='1'){btn.dataset.ask='';return true}btn.dataset.ask='1';btn.textContent=txt+' (touchez encore)';setTimeout(()=>{if(btn.dataset.ask==='1'){btn.dataset.ask='';btn.textContent=dlLabel(S.cur?S.cur.number:0)}},3500);return false}
+const DON_URL='https://paypal.me/faridaaid';/* lien de don (PayPal.me, Ko-fi ou Tipeee) */
+if(DON_URL){$('donBtn').href=DON_URL;$('donBox').hidden=false}
 $('sigIn').value=store.get('sig','');$('sigIn').onchange=e=>store.set('sig',e.target.value.trim());
 
 /* ---------- Palettes ---------- */
