@@ -720,15 +720,67 @@ function eventReminder(){
 
 
 /* ---------- Apprendre la prière ---------- */
+// Silhouettes réalistes : homme en haut à manches longues et pantalon, calotte, de profil, tourné vers la qibla (à droite), sur un tapis de prière.
+const PC={pants:'url(#pzPt)',pantsS:'#2a3444',robe:'url(#pzRb)',robeS:'#a99d86',fold:'#d8d0bf',skin:'url(#pzSk)',skinS:'#8d5f3c',cap:'#ffffff',hair:'#2b211a',mat:'url(#pzMt)',matB:'#d4a53a',foot:'url(#pzSk)'};
+const limb=(d,w)=>`<path d="${d}" fill="none" stroke="${PC.robeS}" stroke-width="${w+2}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${PC.robe}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const hand=(x,y,r=2.6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${PC.skin}" stroke="${PC.skinS}" stroke-width=".8"/>`;
+const foot=(x,y)=>`<path d="M${x} ${y}c.5-2.4 6-2.8 8.5-.2V${y}z" fill="${PC.foot}" stroke="${PC.skinS}" stroke-width=".8"/>`;
+// tête : profil tourné vers la droite (rot = angle), calotte blanche, barbe courte
+const head=(x,y,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-6.2 1.5a6.4 6.8 0 1 1 12.6 .6l1.6 2.2-1.8.5c-.2 2.5-1.6 4.4-4 5.2-3 .9-6.2-.4-7.6-3.1z" fill="${PC.skin}" stroke="${PC.skinS}" stroke-width=".8"/><path d="M-1.2 7.6c2.6 1.8 5.6 1.4 7.2-.8l.2-2.5c-1.8 1-4.2 1.3-6.4.6z" fill="${PC.hair}" opacity=".85"/><path d="M-6.6 -.6a6.6 5.8 0 0 1 13 -.6z" fill="${PC.cap}" stroke="${PC.robeS}" stroke-width=".8"/></g>`;
+const palm=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="2.2" ry="3.8" fill="${PC.skin}" stroke="${PC.skinS}" stroke-width=".8"/>`;
+const mat=`<rect x="6" y="91" width="88" height="5" rx="1.5" fill="${PC.mat}" stroke="${PC.matB}" stroke-width="1"/><path d="M8 93.5h84" stroke="${PC.matB}" stroke-width=".5" stroke-dasharray="2 2"/>`;
+const pants=d=>`<path d="${d}" fill="${PC.pants}" stroke="${PC.pantsS}" stroke-width="1" stroke-linejoin="round"/>`;
+const robe=d=>`<path d="${d}" fill="${PC.robe}" stroke="${PC.robeS}" stroke-width="1" stroke-linejoin="round"/>`;
+const fold=d=>`<path d="${d}" fill="none" stroke="${PC.fold}" stroke-width="1" stroke-linecap="round"/>`;
 const POSE={
- stand:'<circle cx="50" cy="14" r="7"/><path d="M50 21v37M50 58l-6 34M50 58l6 34M50 31l10 8-16 3"/>',
- takbir:'<circle cx="50" cy="14" r="7"/><path d="M50 21v37M50 58l-6 34M50 58l6 34M50 29l-16 2v-16M50 29l16 2v-16"/>',
- ruku:'<circle cx="21" cy="50" r="7"/><path d="M28 52h32M60 52v40M33 52l25 18"/>',
- sujud:'<circle cx="24" cy="86" r="6"/><path d="M82 92H58M58 92l6-26M64 66L31 83M38 80l-8 12"/>',
- sit:'<circle cx="40" cy="32" r="7"/><path d="M40 39v45M40 84l32 8M72 92H34M40 50l22 30"/>',
- salam:'<circle cx="40" cy="32" r="7"/><path d="M40 39v45M40 84l32 8M72 92H34M40 50l22 30M52 24l14-4m-5-4l5 4-4 5"/>'
+ // debout, mains posées sur la poitrine
+ stand:mat+foot(47,91)+foot(53,91)
+  +pants('M44 55h16.5l.6 35.5h-7.4l-1.6-27-1.8 27h-7.4z')+fold('M57 66l.6 23M47 66l-.6 23')
+  +robe('M45 24c4-2 10-2 14 0l1.5 10 1.2 24c-6 1.2-12 1.2-18.4 0l1.2-24z')
+  +fold('M50 38v19')
+  +head(52,15)
+  +hand(58.5,38.6)+limb('M55.5 27.5c1 5 1 10 0 13.5l5-3.5',4.8)+hand(61,37.2),
+ // takbir : mains levées à hauteur des oreilles
+ takbir:mat+foot(47,91)+foot(53,91)
+  +pants('M44 55h16.5l.6 35.5h-7.4l-1.6-27-1.8 27h-7.4z')+fold('M57 66l.6 23M47 66l-.6 23')
+  +robe('M45 24c4-2 10-2 14 0l1.5 10 1.2 24c-6 1.2-12 1.2-18.4 0l1.2-24z')
+  +fold('M50 38v19')
+  +head(52,15)
+  +limb('M55 27c3 2 5 4 5.5 6.5L58.5 19',4.6)+palm(58.4,15.5),
+ // inclinaison (rukû‘) : dos droit à l'horizontale, mains sur les genoux
+ ruku:mat+foot(60,91)+foot(66,91)
+  +pants('M56.6 54h12.8l.5 36.5h-6.2l-1.3-26-1.2 26h-6.2z')
+  +robe('M30 45.5c10-1.5 24-1.8 34-.6 3 .6 4.6 2.6 4.8 5.5l.4 7.6c-4 .8-8.5 .8-12.6 0l-.2-2.8c-8 .6-19 .7-27 .3z')
+  +fold('M36 50h22')
+  +head(26.5,49,90)
+  +limb('M38 49c3 8 9 14 18 20',4.4)+hand(57.5,70),
+ // prosternation (sujûd) : front, nez, mains, genoux et orteils au sol, coudes décollés
+ sujud:mat
+  +`<path d="M73 91c3-1.5 7-1.5 9.5 0z" fill="${PC.foot}" stroke="${PC.skinS}" stroke-width=".8"/>`
+  +pants('M57.5 71.5l11-6c1.6 3 3.6 9 5.2 15.2 1 3.6 1.6 7 1.8 10.3H55.5l1.6-8z')+fold('M60 85h11')
+  +robe('M33 76c8-6 18-11 28-14.5 4-1.3 6.6.2 7.8 3l1 2.5-11.4 6.4c-6 2.4-13.6 4-20.4 4.4z')
+  +fold('M44 77l13-8')
+  +head(27,83.5,145)
+  +limb('M38 78c-.5 5 0 8 .5 9.5l-6.5 2',4.2)+hand(31.5,89.6,2.4),
+ // assis (jalsa / tashahhud) : assis sur le pied gauche, mains sur les cuisses
+ sit:mat
+  +`<path d="M36 91c1-2.5 5-3 8-2v2z" fill="${PC.foot}" stroke="${PC.skinS}" stroke-width=".8"/>`
+  +pants('M39.4 74h13.8c6 .8 14 2.2 19.6 5 3.2 1.6 3.8 5.6 3.6 11.5H38c-.6-6 0-12 1.4-16.5z')+fold('M52 84l20 3')
+  +robe('M39 47c3-2.5 9-2.5 12-.5l1.5 12c.6 6 .8 12 .8 18.5-4.6 1-9.6 1-14 0 .4-9 .2-19-1-30z')
+  +fold('M45 60v16')
+  +head(46,37.5)
+  +limb('M49 50c2 8 4 15 6 20l12 6',4.4)+hand(68,77),
+ // salutation finale : assis, la tête tournée vers la droite puis la gauche
+ salam:mat
+  +`<path d="M36 91c1-2.5 5-3 8-2v2z" fill="${PC.foot}" stroke="${PC.skinS}" stroke-width=".8"/>`
+  +pants('M39.4 74h13.8c6 .8 14 2.2 19.6 5 3.2 1.6 3.8 5.6 3.6 11.5H38c-.6-6 0-12 1.4-16.5z')+fold('M52 84l20 3')
+  +robe('M39 47c3-2.5 9-2.5 12-.5l1.5 12c.6 6 .8 12 .8 18.5-4.6 1-9.6 1-14 0 .4-9 .2-19-1-30z')
+  +fold('M45 60v16')
+  +head(46,37.5,-25)
+  +limb('M49 50c2 8 4 15 6 20l12 6',4.4)+hand(68,77)
+  +`<path d="M58 24c6-4 13-3 17 2" fill="none" stroke="${PC.matB}" stroke-width="1.8" stroke-linecap="round"/><path d="M76.5 21.5l-1 5-4.6-1.6" fill="none" stroke="${PC.matB}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 24c-6-4-13-3-17 2" fill="none" stroke="${PC.matB}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2.5"/>`
 };
-const svgPose=k=>`<svg class="pose" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${POSE[k]}</g></svg>`;
+const svgPose=k=>`<svg class="pose" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="pzPt" x1="0" x2="1"><stop offset="0" stop-color="#56657c"/><stop offset="1" stop-color="#36425a"/></linearGradient><linearGradient id="pzRb" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f1ede3"/><stop offset="1" stop-color="#d9d1bf"/></linearGradient><radialGradient id="pzSk" cx=".35" cy=".35"><stop offset="0" stop-color="#e0b089"/><stop offset="1" stop-color="#b07c52"/></radialGradient><linearGradient id="pzMt" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9b1c2e"/><stop offset="1" stop-color="#6e1220"/></linearGradient><linearGradient id="pzBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fdf8ee"/><stop offset="1" stop-color="#eadfc8"/></linearGradient></defs><rect width="100" height="100" fill="url(#pzBg)"/><ellipse cx="52" cy="92" rx="30" ry="2.5" fill="#000" opacity=".15"/>${POSE[k]}</svg>`;
 const SAY={
  takbir:{ar:'اللَّهُ أَكْبَرُ',tl:'Allâhou akbar',fr:'Allah est le plus grand.'},
  istiftah:{ar:'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ',tl:'Soubhânaka Allâhoumma wa bi hamdika, wa tabâraka smouka, wa ta‘âlâ jaddouka, wa lâ ilâha ghayrouk',fr:'Gloire et louange à Toi, ô Allah. Béni soit Ton nom, élevée soit Ta majesté, il n’y a pas de divinité en dehors de Toi.',src:'Abou Dawoud 775, At-Tirmidhi 243 (facultatif)'},
