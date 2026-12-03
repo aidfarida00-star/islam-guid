@@ -132,6 +132,7 @@ function renderReader(){
   <button class="chip" id="memoBtn" aria-pressed="${S.memo.on}">${S.memo.on?'Mémorisation activée':'Mode mémorisation'}</button>
   <button class="chip" id="readBtn">${S.read[s.number]?'Lue ✓':'Marquer comme lue'}</button>
   ${isSurahRec()?'':`<button class="chip" id="dlBtn">${dlLabel(s.number)}</button>`}
+  <a class="chip" href="https://radio-kuwait.com/62049-online-quran-radio-quran-in-tamazight.html" target="_blank" rel="noopener" style="text-decoration:none" title="Radio en direct : récitation et traduction en tamazight (Si El Hadj Mohand Tayeb)">📻 Radio Coran en tamazight</a>
   ${s.number>1?'<button class="chip" id="prevS">‹ Précédente</button>':''}${s.number<114?'<button class="chip" id="nextS">Suivante ›</button>':''}</div>
   ${memoPanel()}</section>
   ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>${S.tl==='on'?'<div class="tl" style="text-align:center">Bismi Allahi alrrahmani alrraheemi</div>':''}`:''}
