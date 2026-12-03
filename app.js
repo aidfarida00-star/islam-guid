@@ -1,7 +1,7 @@
 {
 /* ---------- Bases ---------- */
 const CDN='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/';
-const FILES={fr:'quran_fr.json',en:'quran_en.json',none:'quran.json',tl:'quran_transliteration.json'};
+const FILES={fr:'quran_fr.json',en:'quran_en.json',kab:'quran_kab.json',none:'quran.json',tl:'quran_transliteration.json'};
 const RECITERS=[
  ['ar.alafasy','Mishary Rashid Alafasy',128,'Alafasy_128kbps'],['ar.abdulbasitmurattal','Abdul Basit (Murattal)',192,'Abdul_Basit_Murattal_192kbps'],
  ['ar.husary','Mahmoud Khalil Al-Husary',128,'Husary_128kbps'],['ar.minshawi','Mohamed Siddiq Al-Minshawi',128,'Minshawy_Murattal_128kbps'],
@@ -136,8 +136,8 @@ function renderReader(){
   ${memoPanel()}</section>
   ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>${S.tl==='on'?'<div class="tl" style="text-align:center">Bismi Allahi alrrahmani alrraheemi</div>':''}`:''}
   ${S.ayahs.map((a,i)=>`<article class="ayah" id="a${i}"><div class="ar">${arHtml(a)}</div>
-   ${a.tl?`<div class="tl">${esc(a.tl)}</div>`:''}${a.tr?`<div class="tr">${a.n}. ${esc(a.tr)}</div>`:''}
-   <div class="arow"><button data-play="${i}">▶ Écouter</button><button class="fav" data-fav="${i}" aria-pressed="${isFav(s.number,a.n)}">${isFav(s.number,a.n)?'★ Favori':'☆ Favori'}</button><button data-mark="${i}">Marque-page</button><button data-share="${i}">Partager</button><button class="tf" data-tf="${i}" aria-expanded="false">Explication</button></div><div class="tafsir" id="tf${i}" hidden></div></article>`).join('')}`;
+   ${a.tl?`<div class="tl">${esc(a.tl)}</div>`:''}${a.tr?`<div class="tr"${S.tr==='kab'?' lang="kab"':''}>${a.n}. ${esc(a.tr)}</div>`:''}
+   <div class="arow"><button data-play="${i}">▶ Écouter</button><button class="fav" data-fav="${i}" aria-pressed="${isFav(s.number,a.n)}">${isFav(s.number,a.n)?'★ Favori':'☆ Favori'}</button><button data-mark="${i}">Marque-page</button><button data-share="${i}">Partager</button><button class="tf" data-tf="${i}" aria-expanded="false">Explication</button></div><div class="tafsir" id="tf${i}" hidden></div></article>`).join('')}${S.tr==='kab'?'<p class="src" style="text-align:center;margin:18px 0">Tasuqilt s teqbaylit : Ramdane At Mansour · Source : Tanzil.net (usage non commercial)</p>':''}`;
  $('reader').classList.toggle('hidear',S.memo.on&&S.memo.hide);
  $('playAll').onclick=()=>playAt(S.memo.on?Math.max(0,(S.memo.from||1)-1):0);
  $('memoBtn').onclick=()=>{S.memo.on=!S.memo.on;saveMemo();$('memoBtn').setAttribute('aria-pressed',S.memo.on);$('memoBtn').textContent=S.memo.on?'Mémorisation activée':'Mode mémorisation';$('memoPanel').hidden=!S.memo.on;$('reader').classList.toggle('hidear',S.memo.on&&S.memo.hide)};
