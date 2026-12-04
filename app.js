@@ -22,7 +22,7 @@ const S={data:{},surahs:[],offsets:[],cur:null,ayahs:[],idx:-1,playing:false,rep
  memo:store.get('memo',{on:false,reps:3,from:1,to:0,loop:true,hide:false}),
  favs:store.get('favs',[]),read:store.get('read',{}),days:store.get('days',[])};
 if(!FILES[S.tr])S.tr='fr';
-const audio=$('audio');
+const audio=$('audio');let tzAudio=null;
 
 $('reciterTop').innerHTML=RECITERS.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('');
 $('reciterTop').value=S.reciter;$('trSel').value=S.tr;$('tlSel').value=S.tl;$('fsSel').value=S.fs;$('spSel').value=S.speed;$('wbSel').value=S.wbOn;
@@ -94,6 +94,7 @@ function audioUrl(i,alt){
 }
 let loadToken=0;
 async function openSurah(n,startAyah){
+ if(tzAudio){tzAudio.pause();tzAudio=null}
  const tok=++loadToken;stop();
  if(curView!=='coran')go('coran');
  document.body.classList.add('reading');
@@ -132,7 +133,7 @@ function renderReader(){
   <button class="chip" id="memoBtn" aria-pressed="${S.memo.on}">${S.memo.on?'Mémorisation activée':'Mode mémorisation'}</button>
   <button class="chip" id="readBtn">${S.read[s.number]?'Lue ✓':'Marquer comme lue'}</button>
   ${isSurahRec()?'':`<button class="chip" id="dlBtn">${dlLabel(s.number)}</button>`}
-  <a class="chip" href="https://www.qurantranslations.net/sound/Tamazight/Holy_Quran_in_the_Tamazight_Language/${String(s.number).padStart(3,'0')}.mp3" target="_blank" rel="noopener" style="text-decoration:none" title="Écouter le tafsir de cette sourate en tamazight sur qurantranslations.net">🎧 Tafsir en tamazight</a>
+  <button class="chip" id="tzBtn" title="Écouter l’explication (tafsir) de cette sourate en tamazight">🎧 Tafsir en tamazight</button>
   ${s.number>1?'<button class="chip" id="prevS">‹ Précédente</button>':''}${s.number<114?'<button class="chip" id="nextS">Suivante ›</button>':''}</div>
   ${memoPanel()}</section>
   ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>${S.tl==='on'?'<div class="tl" style="text-align:center">Bismi Allahi alrrahmani alrraheemi</div>':''}`:''}
@@ -144,6 +145,7 @@ function renderReader(){
  $('memoBtn').onclick=()=>{S.memo.on=!S.memo.on;saveMemo();$('memoBtn').setAttribute('aria-pressed',S.memo.on);$('memoBtn').textContent=S.memo.on?'Mémorisation activée':'Mode mémorisation';$('memoPanel').hidden=!S.memo.on;$('reader').classList.toggle('hidear',S.memo.on&&S.memo.hide)};
  $('readBtn').onclick=()=>{toggleRead(s.number);$('readBtn').textContent=S.read[s.number]?'Lue ✓':'Marquer comme lue'};
  if($('dlBtn'))$('dlBtn').onclick=()=>dlSurah(s.number);
+ if($('tzBtn'))$('tzBtn').onclick=()=>tafsirTz(s.number);
  const upd=()=>{S.memo.reps=+$('mReps').value;S.memo.from=Math.max(1,Math.min(+$('mFrom').value||1,s.count));S.memo.to=Math.max(S.memo.from,Math.min(+$('mTo').value||s.count,s.count));S.memo.loop=$('mLoop').checked;S.memo.hide=$('mHide').checked;saveMemo();$('reader').classList.toggle('hidear',S.memo.on&&S.memo.hide)};
  ['mReps','mFrom','mTo','mLoop','mHide'].forEach(id=>$(id).onchange=upd);
  if($('prevS'))$('prevS').onclick=()=>openSurah(s.number-1);
@@ -1253,6 +1255,24 @@ async function dlSurah(n){
  all[key]={urls,mb:known&&bytes?Math.round(bytes/1048576*10)/10:0};store.set('dl',all);btn.textContent=dlLabel(n);
  if(ok===urls.length)showToast(`<b>Sourate téléchargée.</b> Vous pouvez l’écouter sans Internet avec ce récitateur.${all[key].mb?' Taille : '+String(all[key].mb).replace('.',',')+' Mo.':''}`);
 }
+/* ---------- Tafsir audio en tamazight (qurantranslations.net, EDC : libre de diffusion) ---------- */
+function tafsirTz(n){
+ const b=$('tzBtn');if(!b)return;
+ let box=$('tzBox');
+ if(box&&box.dataset.n==n){ // 2e appui : pause / reprise
+  if(tzAudio.paused){audio.pause();tzAudio.play().catch(()=>{})}else tzAudio.pause();return}
+ if(box)box.remove();
+ const p=String(n).padStart(3,'0'),page=`https://www.qurantranslations.net/tamazight/?file=${n-1}#player`;
+ box=document.createElement('div');box.id='tzBox';box.dataset.n=n;box.style.cssText='margin:10px auto 0;max-width:520px;text-align:center';
+ box.innerHTML=`<audio controls preload="auto" style="width:100%" src="https://www.qurantranslations.net/sound/Tamazight/Holy_Quran_in_the_Tamazight_Language/${p}.mp3"></audio><p class="src" style="margin:4px 0 0">Tafsir en tamazight, Si El Hadj Mohand Tayeb · <a href="${page}" target="_blank" rel="noopener" style="color:inherit">qurantranslations.net</a></p>`;
+ b.parentNode.after(box);
+ tzAudio=box.querySelector('audio');
+ tzAudio.onplay=()=>{audio.pause();b.textContent='⏸ Tafsir en tamazight'};
+ tzAudio.onpause=tzAudio.onended=()=>{b.textContent='🎧 Tafsir en tamazight'};
+ tzAudio.onerror=()=>{box.querySelector('p').innerHTML=`Lecture impossible ici. <a href="${page}" target="_blank" rel="noopener" style="color:inherit">Écouter sur qurantranslations.net</a>`};
+ audio.pause();tzAudio.play().catch(()=>{});
+}
+audio.addEventListener('play',()=>{if(tzAudio&&!tzAudio.paused)tzAudio.pause()});
 function confirmInline(btn,txt){if(btn.dataset.ask==='1'){btn.dataset.ask='';return true}btn.dataset.ask='1';btn.textContent=txt+' (touchez encore)';setTimeout(()=>{if(btn.dataset.ask==='1'){btn.dataset.ask='';btn.textContent=dlLabel(S.cur?S.cur.number:0)}},3500);return false}
 const DON_URL='https://paypal.me/faridaaid';/* lien de don (PayPal.me, Ko-fi ou Tipeee) */
 if(DON_URL){$('donBtn').href=DON_URL;$('donBox').hidden=false}
