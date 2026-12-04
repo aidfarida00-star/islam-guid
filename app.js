@@ -533,14 +533,14 @@ $('mapBtn').onclick=async()=>{
  try{await loadLeaflet()}catch(e){$('mapBtn').textContent='Carte indisponible (connexion)';return}
  const box=$('qmap');box.style.display='block';
  if(qmap){qmap.remove();qmap=null}
- qmap=L.map(box,{zoomControl:true}).setView([loc.lat,loc.lon],16);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(qmap);
+ qmap=window.L.map(box,{zoomControl:true}).setView([loc.lat,loc.lon],16);
+ window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(qmap);
  const path=gcPath([loc.lat,loc.lon],KAABA,200);
- L.polyline(path,{color:'#c9952b',weight:5}).addTo(qmap);
- L.circleMarker([loc.lat,loc.lon],{radius:8,color:'#064e3b',fillColor:'#0b7a5f',fillOpacity:1}).addTo(qmap).bindPopup('Vous êtes ici');
- L.circleMarker(KAABA,{radius:8,color:'#3b2a05',fillColor:'#c9952b',fillOpacity:1}).addTo(qmap).bindPopup('La Kaaba, La Mecque');
+ window.L.polyline(path,{color:'#c9952b',weight:5}).addTo(qmap);
+ window.L.circleMarker([loc.lat,loc.lon],{radius:8,color:'#064e3b',fillColor:'#0b7a5f',fillOpacity:1}).addTo(qmap).bindPopup('Vous êtes ici');
+ window.L.circleMarker(KAABA,{radius:8,color:'#3b2a05',fillColor:'#c9952b',fillOpacity:1}).addTo(qmap).bindPopup('La Kaaba, La Mecque');
  $('mapBtn').textContent='Recentrer sur ma position';$('mapAll').hidden=false;
- $('mapAll').onclick=()=>qmap.fitBounds(L.latLngBounds(path),{padding:[20,20]});
+ $('mapAll').onclick=()=>qmap.fitBounds(window.L.latLngBounds(path),{padding:[20,20]});
  setTimeout(()=>qmap.invalidateSize(),200);
 };
 async function startCompass(){
@@ -1148,10 +1148,10 @@ async function findMosques(){
  if(!list.length){box.innerHTML='<p class="muted">Aucune mosquée trouvée dans ce rayon. Essayez un rayon plus grand.</p>';return}
  box.innerHTML=list.slice(0,30).map(m=>`<div class="evt" style="--c:var(--gold)"><div><b>${esc(m.name)}</b><div class="muted">${m.d<1?Math.round(m.d*1000)+' m':m.d.toFixed(1).replace('.',',')+' km'}${m.addr?' · '+esc(m.addr):''}</div></div><a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination=${m.la},${m.lo}" target="_blank" rel="noopener">Itinéraire</a></div>`).join('')+'<p class="src">Données © contributeurs OpenStreetMap. Certaines salles de prière peuvent manquer.</p>';
  try{await loadLeaflet();const el=$('mosqMap');el.style.display='block';if(mosqMap){mosqMap.remove();mosqMap=null}
-  mosqMap=L.map(el).setView([loc.lat,loc.lon],14);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mosqMap);
-  L.circleMarker([loc.lat,loc.lon],{radius:8,color:'#0a1a30',fillColor:'#1f4e89',fillOpacity:1}).addTo(mosqMap).bindPopup('Vous êtes ici');
-  const pts=[[loc.lat,loc.lon]];list.slice(0,30).forEach(m=>{pts.push([m.la,m.lo]);L.circleMarker([m.la,m.lo],{radius:8,color:'#3b2a05',fillColor:'#c9952b',fillOpacity:1}).addTo(mosqMap).bindPopup(esc(m.name))});
-  mosqMap.fitBounds(L.latLngBounds(pts),{padding:[24,24]});setTimeout(()=>mosqMap.invalidateSize(),200);
+  mosqMap=window.L.map(el).setView([loc.lat,loc.lon],14);window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mosqMap);
+  window.L.circleMarker([loc.lat,loc.lon],{radius:8,color:'#0a1a30',fillColor:'#1f4e89',fillOpacity:1}).addTo(mosqMap).bindPopup('Vous êtes ici');
+  const pts=[[loc.lat,loc.lon]];list.slice(0,30).forEach(m=>{pts.push([m.la,m.lo]);window.L.circleMarker([m.la,m.lo],{radius:8,color:'#3b2a05',fillColor:'#c9952b',fillOpacity:1}).addTo(mosqMap).bindPopup(esc(m.name))});
+  mosqMap.fitBounds(window.L.latLngBounds(pts),{padding:[24,24]});setTimeout(()=>mosqMap.invalidateSize(),200);
  }catch(e){}
 }
 
