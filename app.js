@@ -48,7 +48,7 @@ function show(v){
  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  const t=document.querySelector(`#tabs a[data-v="${v}"]`);if(t)$('tabs').scrollLeft=Math.max(0,t.offsetLeft-40);
  document.querySelector('#v-'+v).scrollTop=0;
- if(v==='accueil')renderHome();
+ if(v==='accueil')renderHome().then(showInstall).catch(()=>{});
  if(v==='priere'){renderPrayer();diag();if(S.qibla!=null&&!DIAG.start&&!/iPhone|iPad|iPod/.test(navigator.userAgent))startCompass()}
  if(v==='favoris')renderFavs();
  if(v==='khatma')renderKhatma();
@@ -69,7 +69,7 @@ async function loadList(){
   let acc=0;S.offsets=d.map(c=>{const o=acc;acc+=c.total_verses;return o});
   S.surahs=d.map(c=>({number:c.id,name:c.name,tname:c.transliteration,meaning:c.translation,type:c.type,count:c.total_verses}));
   renderList();
-  if(curView==='accueil')renderHome();
+  if(curView==='accueil')renderHome().then(showInstall).catch(()=>{});
   if(curView==='khatma')renderKhatma();
  }catch(e){$('list').innerHTML=`<li class="state">Impossible de charger le Coran. Vérifiez votre connexion Internet.<br><button class="chip" id="retry">Réessayer</button></li>`;$('retry').onclick=loadList}
 }
@@ -585,6 +585,30 @@ $('notifBtn').onclick=async()=>{
 /* ---------- Accueil et verset du jour ---------- */
 const VOTD=[[2,255],[2,286],[2,152],[2,186],[3,139],[3,173],[94,5],[94,6],[65,3],[13,28],[39,53],[2,153],[29,69],[3,8],[20,114],[21,87],[25,63],[49,13],[17,23],[31,17],[2,45],[8,46],[40,60],[50,16],[57,4],[64,11],[93,5],[2,201],[14,7],[16,97],[33,41],[59,22],[112,1],[1,2],[55,13],[67,2],[3,200],[4,28],[3,159],[11,115]];
 function votd(){const d=new Date(),k=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return VOTD[k%VOTD.length]}
+/* ---------- Aide à l'installation (iPhone, Android) ---------- */
+let instEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(curView==='accueil')showInstall()});
+window.addEventListener('appinstalled',()=>{store.set('instHide',true);const c=$('instCard');if(c)c.remove()});
+function showInstall(){
+ const old=$('instCard');if(old)old.remove();
+ const ua=navigator.userAgent;
+ const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ if(standalone||store.get('instHide',false))return;
+ const iOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const inApp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|TikTok|musical_ly|Line\/|GSA\//.test(ua);
+ let html='';
+ if(iOS&&inApp)html=`Vous êtes dans le navigateur d’une autre application (Facebook, Instagram, WhatsApp…). Pour installer l’appli, ouvrez ce lien dans <b>Safari</b> : touchez <b>⋯</b> ou <b>⇪</b> puis « Ouvrir dans Safari ». Vous pouvez aussi copier le lien et le coller dans Safari.<div class="row" style="margin-top:8px"><button class="btn" id="instCopy">Copier le lien</button></div>`;
+ else if(iOS&&/CriOS|FxiOS|EdgiOS/.test(ua))html=`Touchez le bouton <b>Partager ⇪</b> (en haut à droite), puis <b>« Sur l’écran d’accueil »</b>. Si vous ne le voyez pas, ouvrez ce lien dans <b>Safari</b>.<div class="row" style="margin-top:8px"><button class="btn" id="instCopy">Copier le lien</button></div>`;
+ else if(iOS)html=`1. Touchez le bouton <b>Partager ⇪</b> en bas de Safari (ou à côté de l’adresse).<br>2. Faites défiler et touchez <b>« Sur l’écran d’accueil »</b>.<br>3. Touchez <b>Ajouter</b>. L’icône apparaît sur votre écran.`;
+ else if(instEvt)html=`Ajoutez l’appli sur votre écran d’accueil pour l’ouvrir en un geste.<div class="row" style="margin-top:8px"><button class="btn gold" id="instGo">Installer l’appli</button></div>`;
+ else return;
+ const c=document.createElement('div');c.className='card';c.id='instCard';c.style.position='relative';
+ c.innerHTML=`<button id="instX" aria-label="Fermer" style="position:absolute;top:8px;right:10px;border:0;background:none;font-size:22px;cursor:pointer">×</button><div class="ref">📲 Installer l’appli sur votre téléphone</div><p style="margin:6px 0 0;line-height:1.55">${html}</p>`;
+ const hero=document.querySelector('#home .hero');if(hero)hero.after(c);else $('home').prepend(c);
+ $('instX').onclick=()=>{store.set('instHide',true);c.remove()};
+ if($('instGo'))$('instGo').onclick=async()=>{instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;c.remove()};
+ if($('instCopy'))$('instCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);$('instCopy').textContent='Lien copié ✓'}catch(e){$('instCopy').textContent=location.origin+location.pathname}};
+}
 async function renderHome(){
  const box=$('home');const last=store.get('last',null);const nx=nextPrayer();const h=new Date().getHours();
  const [vs,va]=votd();let vtxt='',vtr='',vname='';
@@ -637,21 +661,54 @@ const ADHKAR=[
  {when:'both',ar:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',n:100,fr:'Gloire et louange à Allah.',src:'Muslim 2692'},
  {when:'matin',ar:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',n:100,fr:'Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose. (100 fois dans la journée)',src:'Al-Bukhari 6403, Muslim 2691'},
 ];
+/* phonétique (tl) et traduction anglaise (en) des adhkar, dans l'ordre de ADHKAR */
+[
+ {en:'Whoever recites it in the morning is protected until the evening, and whoever recites it in the evening is protected until the morning.'},
+ {en:'Whoever recites them at night, they will suffice him.'},
+ {en:'The last three surahs, recited three times morning and evening, will suffice you against everything.'},
+ {},{},
+ {tl:'Asbahnâ wa asbaha l-moulkou lillâh, wa l-hamdou lillâh, lâ ilâha illa llâhou wahdahou lâ charîka lah, lahou l-moulkou wa lahou l-hamdou wa houwa ‘alâ koulli chay’in qadîr. Rabbi as’alouka khayra mâ fî hâdhâ l-yawmi wa khayra mâ ba‘dah, wa a‘oûdhou bika min charri mâ fî hâdhâ l-yawmi wa charri mâ ba‘dah. Rabbi a‘oûdhou bika mina l-kasali wa soû’i l-kibar. Rabbi a‘oûdhou bika min ‘adhâbin fi n-nâri wa ‘adhâbin fi l-qabr.',
+  en:'We have reached the morning and the dominion belongs to Allah. Praise be to Allah. There is no god but Allah alone, without partner; His is the dominion and His is the praise, and He is capable of all things. My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and the miseries of old age. My Lord, I seek refuge in You from a punishment in the Fire and a punishment in the grave.'},
+ {tl:'Amsaynâ wa amsâ l-moulkou lillâh, wa l-hamdou lillâh, lâ ilâha illa llâhou wahdahou lâ charîka lah, lahou l-moulkou wa lahou l-hamdou wa houwa ‘alâ koulli chay’in qadîr. Rabbi as’alouka khayra mâ fî hâdhihi l-laylati wa khayra mâ ba‘dahâ, wa a‘oûdhou bika min charri mâ fî hâdhihi l-laylati wa charri mâ ba‘dahâ. Rabbi a‘oûdhou bika mina l-kasali wa soû’i l-kibar. Rabbi a‘oûdhou bika min ‘adhâbin fi n-nâri wa ‘adhâbin fi l-qabr.',
+  en:'We have reached the evening and the dominion belongs to Allah. Praise be to Allah. There is no god but Allah alone, without partner; His is the dominion and His is the praise, and He is capable of all things. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and the miseries of old age. My Lord, I seek refuge in You from a punishment in the Fire and a punishment in the grave.'},
+ {tl:'Allâhoumma bika asbahnâ, wa bika amsaynâ, wa bika nahyâ, wa bika namoûtou, wa ilayka n-nouchoûr.',
+  en:'O Allah, by You we reach the morning and by You we reach the evening, by You we live and by You we die, and to You is the resurrection.'},
+ {tl:'Allâhoumma bika amsaynâ, wa bika asbahnâ, wa bika nahyâ, wa bika namoûtou, wa ilayka l-masîr.',
+  en:'O Allah, by You we reach the evening and by You we reach the morning, by You we live and by You we die, and to You is the return.'},
+ {tl:'Allâhoumma anta rabbî lâ ilâha illâ ant, khalaqtanî wa ana ‘abdouk, wa ana ‘alâ ‘ahdika wa wa‘dika ma stata‘t, a‘oûdhou bika min charri mâ sana‘t, aboû’ou laka bi ni‘matika ‘alayya, wa aboû’ou bi dhanbî fa ghfir lî, fa innahou lâ yaghfirou dh-dhounoûba illâ ant.',
+  en:'O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, and I keep Your covenant and Your promise as far as I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for none forgives sins but You.'},
+ {tl:'Bismi llâhi lladhî lâ yadourrou ma‘a smihi chay’oun fi l-ardi wa lâ fi s-samâ’, wa houwa s-samî‘ou l-‘alîm.',
+  en:'In the name of Allah, with whose name nothing on earth or in the heavens can cause harm, and He is the All-Hearing, the All-Knowing.'},
+ {tl:'Radîtou billâhi rabbâ, wa bil-islâmi dînâ, wa bi Mouhammadin ﷺ nabiyyâ.',
+  en:'I am pleased with Allah as my Lord, with Islam as my religion and with Muhammad ﷺ as my Prophet.'},
+ {tl:'Yâ hayyou yâ qayyoûmou bi rahmatika astaghîth, aslih lî cha’nî koullah, wa lâ takilnî ilâ nafsî tarfata ‘ayn.',
+  en:'O Ever-Living, O Sustainer of all, by Your mercy I seek help: set right all my affairs and do not leave me to myself even for the blink of an eye.'},
+ {tl:'A‘oûdhou bi kalimâti llâhi t-tâmmâti min charri mâ khalaq.',
+  en:'I seek refuge in the perfect words of Allah from the evil of what He has created.'},
+ {tl:'Soubhâna llâhi wa bi hamdih.',en:'Glory and praise be to Allah.'},
+ {tl:'Lâ ilâha illa llâhou wahdahou lâ charîka lah, lahou l-moulkou wa lahou l-hamd, wa houwa ‘alâ koulli chay’in qadîr.',
+  en:'There is no god but Allah alone, without partner; His is the dominion and His is the praise, and He is capable of all things. (100 times a day)'},
+].forEach((x,i)=>Object.assign(ADHKAR[i],x));
 let adhMode=new Date().getHours()<15?'matin':'soir';
 $('adhSeg').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;adhMode=b.dataset.a;renderAdhkar()};
 $('adhReset').onclick=()=>{store.set('adh-'+adhMode+'-'+today(),{});renderAdhkar()};
 async function renderAdhkar(){
  $('adhSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===adhMode));
  const key='adh-'+adhMode+'-'+today();const cnt=store.get(key,{});
- let d=null;try{d=await getFile(S.tr==='none'?'fr':S.tr)}catch(e){}
+ const showTl=S.tl!=='off',lang=S.tr;
+ let d=null,dt=null;try{d=await getFile(lang==='none'?'fr':lang)}catch(e){}
+ if(showTl){try{dt=await getFile('tl')}catch(e){}}
  const items=ADHKAR.map((x,i)=>({...x,i})).filter(x=>x.when==='both'||x.when===adhMode);
+ const kab=lang==='kab'?' lang="kab"':'';
  $('adhList').innerHTML=items.map(x=>{
-  let ar=x.ar,fr=x.fr;
-  if(x.q){if(!d)return'';const [s,a,b]=x.q;const vs=d[s-1].verses.slice(a-1,b);ar=(s>=112?BASMALA+' ':'')+vs.map(v=>v.text).join(' ۝ ');fr=(x.fr?x.fr+' ':'')}
+  let ar=x.ar,tl=x.tl||'',tr=lang==='en'&&x.en?x.en:x.fr,note='';
+  if(x.q){if(!d)return'';const [s,a,b]=x.q;const vs=d[s-1].verses.slice(a-1,b);ar=(s>=112?BASMALA+' ':'')+vs.map(v=>v.text).join(' ۝ ');
+   note=tr||'';tr=lang==='none'?'':vs.map((v,k)=>`${a+k}. ${v.translation}`).join('\n');
+   tl=dt?(s>=112?'Bismi Allahi alrrahmani alrraheemi. ':'')+dt[s-1].verses.slice(a-1,b).map(v=>v.transliteration).join(' · '):''}
   const c=cnt[x.i]||0,done=c>=x.n;
   return `<div class="card dhikr${done?' done':''}"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:12px"><div style="flex:1">${x.title?`<h3>${esc(x.title)}</h3>`:''}<div class="ar-txt">${esc(ar)}</div></div>
    <button class="count" data-c="${x.i}" aria-label="Compter">${done?'✓':(x.n-c)}</button></div>
-   ${fr?`<p class="fr">${esc(fr)}</p>`:''}<p class="src">${x.n>1?`À dire ${x.n} fois · `:''}Source : ${esc(x.src)}</p></div>`}).join('')+'<p class="src">Traductions du sens. Touchez le cercle doré à chaque répétition.</p>';
+   ${showTl&&tl?`<p class="tl">${esc(tl)}</p>`:''}${tr?`<p class="fr"${x.q?kab:''}>${esc(tr).replace(/\n/g,'<br>')}</p>`:''}${note?`<p class="fr" style="font-style:italic;opacity:.85">${esc(note)}</p>`:''}<p class="src">${x.n>1?`À dire ${x.n} fois · `:''}Source : ${esc(x.src)}</p></div>`}).join('')+'<p class="src">Traductions du sens. Phonétique et traduction suivent vos Réglages. Touchez le cercle doré à chaque répétition.</p>';
 }
 $('adhList').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const key='adh-'+adhMode+'-'+today();const cnt=store.get(key,{});const i=+b.dataset.c,x=ADHKAR[i];
  cnt[i]=Math.min(x.n,(cnt[i]||0)+1);store.set(key,cnt);
