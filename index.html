@@ -4,7 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L’Aube de l’Islam · Coran et prière</title>
-<meta name="theme-color" content="#064e3b">
+<meta name="theme-color" content="#16365f">
+<meta name="description" content="Application gratuite : lire et écouter le Coran (français, anglais, kabyle), apprendre la prière, horaires, Qibla, Ramadan et adhkar.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="L’Aube de l’Islam">
+<meta property="og:title" content="L’Aube de l’Islam · Coran et prière">
+<meta property="og:description" content="Application gratuite : lire et écouter le Coran (français, anglais, kabyle), apprendre la prière, horaires, Qibla, Ramadan et adhkar.">
+<meta property="og:url" content="https://aidfarida00-star.github.io/islam-guid/">
+<meta property="og:image" content="https://aidfarida00-star.github.io/islam-guid/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.json">
 <script>try{document.documentElement.dataset.motif=JSON.parse(localStorage.getItem("coran.motif"))||"arabesque"}catch(e){document.documentElement.dataset.motif="arabesque"}try{document.documentElement.dataset.read=JSON.parse(localStorage.getItem("coran.readbg"))||"bleu"}catch(e){document.documentElement.dataset.read="bleu"}try{document.documentElement.dataset.pal=JSON.parse(localStorage.getItem("coran.pal"))||"nuit"}catch(e){document.documentElement.dataset.pal="nuit"}</script>
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -337,7 +347,8 @@ ol.steps li,details.card li{margin-bottom:6px}
       <div id="cityRes"></div>
       <div class="row" style="margin-top:10px">
         <label class="muted" for="methodSel" style="font-size:14px">Méthode de calcul</label>
-        <select class="field" id="methodSel" style="width:auto">
+        <select class="field" id="methodSel" style="width:auto;max-width:100%">
+          <option value="auto">Automatique (selon votre position)</option>
           <option value="uoif">France (UOIF, 12°)</option>
           <option value="mwl">Ligue islamique mondiale</option>
           <option value="umm">Umm al-Qura (La Mecque)</option>
@@ -347,11 +358,12 @@ ol.steps li,details.card li{margin-bottom:6px}
           <option value="dubai">Dubaï</option>
           <option value="moon">Moonsighting Committee</option>
         </select>
-        <select class="field" id="madhabSel" style="width:auto" aria-label="Calcul du Asr">
-          <option value="shafi">Asr : standard (Chafiite, Malikite, Hanbalite)</option>
-          <option value="hanafi">Asr : Hanafite</option>
+        <select class="field" id="madhabSel" style="width:auto;max-width:100%" aria-label="Calcul du Asr">
+          <option value="shafi">Asr : standard (malikite…)</option>
+          <option value="hanafi">Asr : hanafite</option>
         </select>
       </div>
+      <p class="muted" id="methodInfo" hidden style="font-size:13px;margin:6px 0 0"></p>
     </div>
     <div class="grid2">
       <div class="card"><h3>Aujourd'hui</h3><p class="muted" id="hijri" style="margin:0 0 10px"></p><div class="times" id="times"><p class="muted">Choisissez une ville pour voir les horaires.</p></div>
@@ -434,8 +446,17 @@ ol.steps li,details.card li{margin-bottom:6px}
   <select id="wbSel"><option value="on">Oui (si le récitateur le permet)</option><option value="off">Non</option></select>
   <label for="spSel">Vitesse de récitation</label>
   <select id="spSel"><option value="0.75">0,75×</option><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
+  <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Sources et remerciements</summary>
+  <div class="src" style="line-height:1.55;margin-top:6px">
+  <p><b>Texte arabe du Coran</b> : Tanzil.net, via le paquet quran-json.</p>
+  <p><b>Traductions</b> : français, Muhammad Hamidullah ; anglais, Sahih International ; kabyle (taqbaylit), Ramdane At Mansour (Tanzil.net, usage non commercial). Translittération : paquet quran-json.</p>
+  <p><b>Explications</b> : Al-Mukhtasar (Centre Tafsir) via QuranEnc.com ; Tafsir Ibn Kathir (abrégé, en anglais) via quran.com. Tafsir audio en tamazight : qurantranslations.net.</p>
+  <p><b>Récitations</b> : Mishary Rashid Alafasy, Abdul Basit, Mahmoud Khalil Al-Husary, Mohamed Siddiq Al-Minshawi, Abdurrahman As-Sudais, Maher Al-Muaiqly, Saoud Ash-Shuraym, Ali Al-Hudhaify et d’autres, via cdn.islamic.network, everyayah.com, quran.com et archive.org (Hassan Mohamed Saleh).</p>
+  <p><b>Horaires de prière</b> : bibliothèque adhan.js (licence MIT). <b>Recherche de ville</b> : Open-Meteo. <b>Cartes et mosquées</b> : © contributeurs OpenStreetMap.</p>
+  <p>Les traductions donnent le sens du Coran ; elles ne remplacent pas le texte arabe.</p>
+  </div></details>
   <div id="donBox" hidden style="text-align:center;margin-top:14px"><a class="btn sm" id="donBtn" href="#" target="_blank" rel="noopener">🤍 Soutenir l’application</a><p class="src" style="margin:6px 0 0">L’application reste gratuite et sans publicité. Un don, même petit, aide à l’améliorer.</p></div>
-  <p class="src" style="text-align:center;margin:8px 0 0">Version 34 · © 2026 far · L’Aube de l’Islam<br>Tous droits réservés. Reproduction interdite sans autorisation.</p>
+  <p class="src" style="text-align:center;margin:8px 0 0">Version 35 · © 2026 far · L’Aube de l’Islam<br>Tous droits réservés. Reproduction interdite sans autorisation.</p>
   <div class="tools" style="justify-content:flex-end"><button class="chip primary" id="closeSet">Fermer</button></div>
 </dialog>
 

@@ -132,7 +132,7 @@ function renderReader(){
   <button class="chip" id="memoBtn" aria-pressed="${S.memo.on}">${S.memo.on?'Mémorisation activée':'Mode mémorisation'}</button>
   <button class="chip" id="readBtn">${S.read[s.number]?'Lue ✓':'Marquer comme lue'}</button>
   ${isSurahRec()?'':`<button class="chip" id="dlBtn">${dlLabel(s.number)}</button>`}
-  <a class="chip" href="https://www.qurantranslations.net/tamazight/" target="_blank" rel="noopener" style="text-decoration:none" title="Radio en direct : récitation et traduction en tamazight (Si El Hadj Mohand Tayeb)">📻 Radio Coran en tamazight</a>
+  <a class="chip" href="https://www.qurantranslations.net/sound/Tamazight/Holy_Quran_in_the_Tamazight_Language/${String(s.number).padStart(3,'0')}.mp3" target="_blank" rel="noopener" style="text-decoration:none" title="Écouter le tafsir de cette sourate en tamazight sur qurantranslations.net">🎧 Tafsir en tamazight</a>
   ${s.number>1?'<button class="chip" id="prevS">‹ Précédente</button>':''}${s.number<114?'<button class="chip" id="nextS">Suivante ›</button>':''}</div>
   ${memoPanel()}</section>
   ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>${S.tl==='on'?'<div class="tl" style="text-align:center">Bismi Allahi alrrahmani alrraheemi</div>':''}`:''}
@@ -393,8 +393,21 @@ $('sRes').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('.res');if(
 
 /* ---------- Prière et Qibla ---------- */
 const PRAYERS=[['fajr','Fajr'],['sunrise','Lever du soleil'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha']];
+/* méthode de calcul : « auto » choisit selon la position (zones approximatives) */
+const METHOD_NAMES={uoif:'France (UOIF, 12°)',mwl:'Ligue islamique mondiale (18°/17°)',umm:'Umm al-Qura (La Mecque)',egypt:'Égypte',isna:'Amérique du Nord (ISNA)',turkey:'Turquie',dubai:'Dubaï',moon:'Moonsighting Committee'};
+function autoMethod(loc){
+ if(!loc)return'mwl';const la=loc.lat,lo=loc.lon,in_=(a,b,c,d)=>la>=a&&la<=b&&lo>=c&&lo<=d;
+ if(in_(41.3,51.6,-5.5,9.6))return'uoif';           // France, Belgique, Suisse, Luxembourg
+ if(in_(22,32,24.7,36))return'egypt';               // Égypte
+ if(in_(22.5,26.5,51.5,56.5))return'dubai';         // Émirats
+ if(in_(16,29.5,36,55))return'umm';                 // Arabie saoudite, Golfe
+ if(in_(36,42.2,26.5,45))return'turkey';            // Turquie
+ if(in_(15,72,-170,-50))return'isna';               // Amérique du Nord
+ return'mwl';                                       // Algérie, Maghreb, reste du monde
+}
+function methodFor(loc){const m=store.get('method','auto');return m==='auto'?autoMethod(loc):m}
 function params(){
- const A=window.adhan,m=store.get('method','uoif');let p;
+ const A=window.adhan,m=methodFor(store.get('loc',null));let p;
  const C=A.CalculationMethod;
  if(m==='uoif'){p=C.Other();p.fajrAngle=12;p.ishaAngle=12}
  else p=({mwl:C.MuslimWorldLeague,umm:C.UmmAlQura,egypt:C.Egyptian,isna:C.NorthAmerica,turkey:C.Turkey,dubai:C.Dubai,moon:C.MoonsightingCommittee}[m]||C.MuslimWorldLeague)();
@@ -417,7 +430,7 @@ const HMONTHS=['mouharram','safar','rabi‘ al-awwal','rabi‘ ath-thani','jouma
 let HFMT;function hijri(){try{if(HFMT===undefined){HFMT=null;for(const c of['islamic-umalqura','islamic-civil','islamic']){try{const f=new Intl.DateTimeFormat('en-u-ca-'+c+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});f.format(new Date());HFMT=f;break}catch(e){}}}if(!HFMT)return'';const p={};for(const x of HFMT.formatToParts(new Date()))p[x.type]=x.value;const d=parseInt(p.day,10),m=parseInt(p.month,10),y=parseInt(p.year,10);if(!(d&&m>=1&&m<=12&&y))return'';return `${d} ${HMONTHS[m-1]} ${y}`}catch(e){return''}}
 function renderPrayer(){
  const loc=store.get('loc',null);
- $('methodSel').value=store.get('method','uoif');$('madhabSel').value=store.get('madhab','shafi');
+ $('methodSel').value=store.get('method','auto');{const mi=$('methodInfo');if(mi){const a=store.get('method','auto')==='auto';mi.textContent=a&&loc?'Selon votre position : '+METHOD_NAMES[methodFor(loc)]:'';mi.hidden=!mi.textContent}}$('madhabSel').value=store.get('madhab','shafi');
  $('pCity').textContent=loc?loc.name:'Choisissez votre ville';
  $('hijri').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+(hijri()?' · '+hijri():'');
  const t=times();
