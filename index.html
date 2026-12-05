@@ -69,6 +69,15 @@ main{overflow-y:auto;scroll-behavior:smooth}
 .ayah .ar{font-family:Amiri,serif;direction:rtl;text-align:right;font-size:calc(30px*var(--fs,1));line-height:2.1}
 .marker{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;margin-inline:.25em;border:1.5px solid var(--gold);border-radius:50%;font-size:.6em;color:var(--gold);vertical-align:middle;font-family:Inter,sans-serif}
 .ayah .tr{margin-top:8px;color:var(--muted);font-size:calc(16px*var(--fs,1))}
+.tzspecial{display:flex;align-items:center;gap:12px;width:100%;max-width:420px;margin:12px auto 2px;padding:10px 14px;border:2px solid #fff4c9;border-radius:16px;cursor:pointer;color:#2a1a00;text-align:left;
+ background:linear-gradient(120deg,#fbe39a 0%,#f0c24b 45%,#c9952b 100%);box-shadow:0 4px 18px rgba(240,194,75,.45);animation:tzglow 2.4s ease-in-out infinite;font:inherit}
+.tzspecial:hover,.tzspecial:focus-visible{filter:brightness(1.08);outline:none}
+.tzspecial.on{animation:none;box-shadow:0 0 0 3px rgba(255,244,201,.8)}
+.tzyaz{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#16365f;color:#f8d000;font-size:28px;font-weight:700;line-height:1}
+.tzlbl{flex:1;display:flex;flex-direction:column;line-height:1.25}.tzlbl b{font-size:17px}.tzlbl small{font-size:13px;opacity:.92}
+.tznew{flex:none;background:#16365f;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+@keyframes tzglow{0%,100%{box-shadow:0 4px 18px rgba(240,194,75,.35)}50%{box-shadow:0 4px 28px rgba(246,212,122,.85)}}
+@media (prefers-reduced-motion:reduce){.tzspecial{animation:none}}
 .dhikr .tl{font-style:italic;font-size:15px;line-height:1.55;color:var(--muted);margin:8px 0 0}
 .ayah .tl,.basmala+.tl{margin-top:6px;font-style:italic;font-size:15px;line-height:1.5;color:var(--muted)}.basmala+.tl{margin:-12px 0 20px}
 .arow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.arow button{white-space:nowrap}
@@ -458,7 +467,7 @@ ol.steps li,details.card li{margin-bottom:6px}
   <p>Les traductions donnent le sens du Coran ; elles ne remplacent pas le texte arabe.</p>
   </div></details>
   <div id="donBox" hidden style="text-align:center;margin-top:14px"><a class="btn sm" id="donBtn" href="#" target="_blank" rel="noopener">🤍 Soutenir l’application</a><p class="src" style="margin:6px 0 0">L’application reste gratuite et sans publicité. Un don, même petit, aide à l’améliorer.</p></div>
-  <p class="src" style="text-align:center;margin:8px 0 0">Version 39 · © 2026 far · L’Aube de l’Islam<br>Tous droits réservés. Reproduction interdite sans autorisation.</p>
+  <p class="src" style="text-align:center;margin:8px 0 0">Version 40 · © 2026 far · L’Aube de l’Islam<br>Tous droits réservés. Reproduction interdite sans autorisation.</p>
   <div class="tools" style="justify-content:flex-end"><button class="chip primary" id="closeSet">Fermer</button></div>
 </dialog>
 

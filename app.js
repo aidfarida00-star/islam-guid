@@ -133,7 +133,7 @@ function renderReader(){
   <button class="chip" id="memoBtn" aria-pressed="${S.memo.on}">${S.memo.on?'Mémorisation activée':'Mode mémorisation'}</button>
   <button class="chip" id="readBtn">${S.read[s.number]?'Lue ✓':'Marquer comme lue'}</button>
   ${isSurahRec()?'':`<button class="chip" id="dlBtn">${dlLabel(s.number)}</button>`}
-  <button class="chip" id="tzBtn" title="Écouter l’explication (tafsir) de cette sourate en tamazight">🎧 Tafsir en tamazight</button>
+  <button class="tzspecial" id="tzBtn" title="Écouter l’explication (tafsir) de cette sourate en tamazight"><span class="tzyaz" aria-hidden="true">ⵣ</span><span class="tzlbl"><b id="tzLbl">🎧 Tafsir en tamazight</b><small>Écoutez l’explication en kabyle</small></span><span class="tznew">Nouveau</span></button>
   ${s.number>1?'<button class="chip" id="prevS">‹ Précédente</button>':''}${s.number<114?'<button class="chip" id="nextS">Suivante ›</button>':''}</div>
   ${memoPanel()}</section>
   ${s.number!==1&&s.number!==9?`<div class="basmala">${BASMALA}</div>${S.tl==='on'?'<div class="tl" style="text-align:center">Bismi Allahi alrrahmani alrraheemi</div>':''}`:''}
@@ -1324,8 +1324,8 @@ function tafsirTz(n){
  box.innerHTML=`<audio controls preload="auto" style="width:100%" src="https://www.qurantranslations.net/sound/Tamazight/Holy_Quran_in_the_Tamazight_Language/${p}.mp3"></audio><p class="src" style="margin:4px 0 0">Tafsir en tamazight, Si El Hadj Mohand Tayeb · <a href="${page}" target="_blank" rel="noopener" style="color:inherit">qurantranslations.net</a></p>`;
  b.parentNode.after(box);
  tzAudio=box.querySelector('audio');
- tzAudio.onplay=()=>{audio.pause();b.textContent='⏸ Tafsir en tamazight'};
- tzAudio.onpause=tzAudio.onended=()=>{b.textContent='🎧 Tafsir en tamazight'};
+ tzAudio.onplay=()=>{audio.pause();$('tzLbl').textContent='⏸ Tafsir en tamazight';b.classList.add('on')};
+ tzAudio.onpause=tzAudio.onended=()=>{$('tzLbl').textContent='🎧 Tafsir en tamazight';b.classList.remove('on')};
  tzAudio.onerror=()=>{box.querySelector('p').innerHTML=`Lecture impossible ici. <a href="${page}" target="_blank" rel="noopener" style="color:inherit">Écouter sur qurantranslations.net</a>`};
  audio.pause();tzAudio.play().catch(()=>{});
 }
