@@ -48,7 +48,7 @@ function show(v){
  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  const t=document.querySelector(`#tabs a[data-v="${v}"]`);if(t)$('tabs').scrollLeft=Math.max(0,t.offsetLeft-40);
  document.querySelector('#v-'+v).scrollTop=0;
- if(v==='accueil')renderHome().then(showInstall).catch(()=>{});
+ if(v==='accueil')renderHome().then(()=>{showSadaqa();showInstall()}).catch(()=>{});
  if(v==='priere'){renderPrayer();diag();if(S.qibla!=null&&!DIAG.start&&!/iPhone|iPad|iPod/.test(navigator.userAgent))startCompass()}
  if(v==='favoris')renderFavs();
  if(v==='khatma')renderKhatma();
@@ -69,7 +69,7 @@ async function loadList(){
   let acc=0;S.offsets=d.map(c=>{const o=acc;acc+=c.total_verses;return o});
   S.surahs=d.map(c=>({number:c.id,name:c.name,tname:c.transliteration,meaning:c.translation,type:c.type,count:c.total_verses}));
   renderList();
-  if(curView==='accueil')renderHome().then(showInstall).catch(()=>{});
+  if(curView==='accueil')renderHome().then(()=>{showSadaqa();showInstall()}).catch(()=>{});
   if(curView==='khatma')renderKhatma();
  }catch(e){$('list').innerHTML=`<li class="state">Impossible de charger le Coran. Vérifiez votre connexion Internet.<br><button class="chip" id="retry">Réessayer</button></li>`;$('retry').onclick=loadList}
 }
@@ -585,6 +585,19 @@ $('notifBtn').onclick=async()=>{
 /* ---------- Accueil et verset du jour ---------- */
 const VOTD=[[2,255],[2,286],[2,152],[2,186],[3,139],[3,173],[94,5],[94,6],[65,3],[13,28],[39,53],[2,153],[29,69],[3,8],[20,114],[21,87],[25,63],[49,13],[17,23],[31,17],[2,45],[8,46],[40,60],[50,16],[57,4],[64,11],[93,5],[2,201],[14,7],[16,97],[33,41],[59,22],[112,1],[1,2],[55,13],[67,2],[3,200],[4,28],[3,159],[11,115]];
 function votd(){const d=new Date(),k=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return VOTD[k%VOTD.length]}
+/* ---------- Sadaqa jariya ---------- */
+async function shareApp(btn){
+ const url=location.origin+location.pathname,txt='L’Aube de l’Islam : lire et écouter le Coran, apprendre la prière, horaires, Qibla… Gratuit, sadaqa jariya. Partagez !';
+ try{if(navigator.share){await navigator.share({title:'L’Aube de l’Islam',text:txt,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(txt+' '+url);btn.textContent='Lien copié ✓'}catch(e){btn.textContent=url}
+}
+function showSadaqa(){
+ const old=$('sadaqaCard');if(old)old.remove();
+ const c=document.createElement('p');c.id='sadaqaCard';c.className='src';c.style.cssText='text-align:center;margin:18px 8px 6px;line-height:1.5';
+ c.innerHTML='🤲 Cette application est une <i>sadaqa jariya</i>. Partagez-la et faites une dou‘a pour nous et nos parents. <a href="#" id="sadaqaShare" style="color:inherit;text-decoration:underline">Partager</a>';
+ $('home').appendChild(c);
+ $('sadaqaShare').onclick=e=>{e.preventDefault();shareApp(e.currentTarget)};
+}
 /* ---------- Aide à l'installation (iPhone, Android) ---------- */
 let instEvt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(curView==='accueil')showInstall()});
