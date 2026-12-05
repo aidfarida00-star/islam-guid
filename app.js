@@ -107,7 +107,7 @@ async function openSurah(n,startAyah){
   S.cur=S.surahs[n-1];S.idx=-1;
   S.ayahs=c.verses.map((v,i)=>({n:v.id,ar:v.text,tr:v.translation,tl:tl?tl[n-1].verses[i].transliteration:null}));
   renderReader();renderList();
-  S.wb=null;const rc=S.reciter;loadWords(n).then(w=>{if(tok!==loadToken||!w||S.reciter!==rc)return;S.wb=w;applyWords()});
+  S.wb=null;const rc=S.reciter;loadWords(n,w=>{if(tok!==loadToken||S.reciter!==rc)return;S.wb=w;applyWords();wbSwap()},startAyah);
   const li=$('list').querySelector(`[data-n="${n}"]`);if(li)li.scrollIntoView({block:'nearest'});
   $('pTitle').textContent=`${n}. ${S.cur.tname}`;$('pSub').textContent='Prêt à écouter';
   if(startAyah&&startAyah<=S.ayahs.length){S.idx=startAyah-1;highlight(true)}else $('main').scrollTop=0;
@@ -275,7 +275,7 @@ function playSurahFile(alt){
  $('pSub').textContent='Sourate entière · '+r[1].replace(/ \(.*\)/,'');
  audio.src=r[4][alt?1:0]+String(n).padStart(3,'0')+'.mp3';audio.playbackRate=+S.speed;
  const p=audio.play();
- if(p&&p.then)p.then(()=>{S.playing=true;setIcon()}).catch(err=>{if(err&&err.name==='NotAllowedError'){S.playing=false;setIcon();$('pSub').textContent='Appuyez sur ▶ pour écouter'}else if(!alt)playSurahFile(true);else audioFailed()});
+ if(p&&p.then)p.then(()=>{S.playing=true;setIcon()}).catch(err=>{if(err&&err.name==='AbortError')return;if(err&&err.name==='NotAllowedError'){S.playing=false;setIcon();$('pSub').textContent='Appuyez sur ▶ pour écouter'}else if(!alt)playSurahFile(true);else audioFailed()});
 }
 function playAt(i,alt){
  if(!S.ayahs.length||i<0)return;
@@ -285,38 +285,57 @@ function playAt(i,alt){
  S.idx=i;highlight(true);
  audio.src=audioUrl(i,alt);audio.playbackRate=+S.speed;
  const p=audio.play();
- if(p&&p.then)p.then(()=>{S.playing=true;setIcon()}).catch(err=>{if(err&&err.name==='NotAllowedError'){S.playing=false;setIcon();$('pSub').textContent='Appuyez sur ▶ pour écouter'}else if(!alt)playAt(i,true);else audioFailed()});
+ if(p&&p.then)p.then(()=>{S.playing=true;setIcon()}).catch(err=>{if(err&&err.name==='AbortError')return;if(err&&err.name==='NotAllowedError'){S.playing=false;setIcon();$('pSub').textContent='Appuyez sur ▶ pour écouter'}else if(!alt)playAt(i,true);else audioFailed()});
 }
 /* ---------- Surlignage mot à mot (horaires de quran.com) ---------- */
 const QC={'ar.alafasy':7,'ar.abdulbasitmurattal':2,'ar.husary':6,'ar.minshawi':9,'ar.abdurrahmaansudais':3,'ar.shaatree':4,'ar.saoodshuraym':10};
 const WBC={};
-async function loadWords(n){
+const WBP=20; // versets par page : les grandes sourates arrivent par morceaux (plus rapide sur téléphone)
+async function wbPage(n,id,page,out){
+ for(let t=0;t<2;t++){
+  try{
+   const r=await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${n}?words=true&word_fields=text_uthmani&audio=${id}&per_page=${WBP}&page=${page}`);
+   if(!r.ok)continue;const j=await r.json();if(!j||!Array.isArray(j.verses))continue;
+   for(const v of j.verses){
+    const num=+String(v.verse_key||'').split(':')[1];const au=v.audio||{};
+    if(!num||!au.url||!Array.isArray(au.segments)||!au.segments.length||!Array.isArray(v.words))continue;
+    const words=v.words.filter(w=>w.char_type_name==='word'&&w.text_uthmani).map(w=>({p:+w.position,t:w.text_uthmani}));
+    let segs=au.segments.filter(x=>Array.isArray(x)&&x.length>=3).map(x=>[+x[x.length-3],+x[x.length-2],+x[x.length-1]]).filter(x=>x.every(isFinite));
+    if(!words.length||!segs.length)continue;
+    if(Math.min(...segs.map(x=>x[0]))===0)segs=segs.map(x=>[x[0]+1,x[1],x[2]]);
+    const url=/^https?:/.test(au.url)?au.url:(au.url.startsWith('//')?'https:'+au.url:'https://verses.quran.com/'+au.url.replace(/^\//,''));
+    out[num]={url,words,segs};
+   }
+   return true;
+  }catch(e){}
+ }
+ return false;
+}
+/* onPart(out) est appelé dès qu'un morceau arrive, pour surligner sans attendre toute la sourate */
+async function loadWords(n,onPart,first){
  const id=QC[S.reciter];if(!id||S.wbOn!=='on')return null;
- const key=id+':'+n;if(WBC[key])return WBC[key];
- try{
-  const r=await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${n}?words=true&word_fields=text_uthmani&audio=${id}&per_page=300`);
-  if(!r.ok)return null;const j=await r.json();if(!j||!Array.isArray(j.verses))return null;
-  const out={};
-  for(const v of j.verses){
-   const num=+String(v.verse_key||'').split(':')[1];const au=v.audio||{};
-   if(!num||!au.url||!Array.isArray(au.segments)||!au.segments.length||!Array.isArray(v.words))continue;
-   const words=v.words.filter(w=>w.char_type_name==='word'&&w.text_uthmani).map(w=>({p:+w.position,t:w.text_uthmani}));
-   let segs=au.segments.filter(x=>Array.isArray(x)&&x.length>=3).map(x=>[+x[x.length-3],+x[x.length-2],+x[x.length-1]]).filter(x=>x.every(isFinite));
-   if(!words.length||!segs.length)continue;
-   if(Math.min(...segs.map(x=>x[0]))===0)segs=segs.map(x=>[x[0]+1,x[1],x[2]]);
-   const url=/^https?:/.test(au.url)?au.url:(au.url.startsWith('//')?'https:'+au.url:'https://verses.quran.com/'+au.url.replace(/^\//,''));
-   out[num]={url,words,segs};
-  }
-  if(!Object.keys(out).length)return null;
-  WBC[key]=out;return out;
- }catch(e){return null}
+ const key=id+':'+n;if(WBC[key]){if(onPart)onPart(WBC[key]);return WBC[key]}
+ const total=(S.surahs[n-1]&&S.surahs[n-1].count)||286,pages=Math.ceil(total/WBP);
+ const out={};
+ const start=Math.min(pages,Math.max(1,Math.ceil((first||1)/WBP)));
+ const order=[start,...Array.from({length:pages},(_,k)=>k+1).filter(k=>k!==start)];
+ let k=0;const worker=async()=>{while(k<order.length){const pg=order[k++];await wbPage(n,id,pg,out);if(onPart&&Object.keys(out).length)onPart(out)}};
+ await Promise.all([worker(),worker(),worker()]);
+ if(!Object.keys(out).length)return null;
+ if(Object.keys(out).length>=total)WBC[key]=out;
+ return out;
 }
 function arHtml(a){
  const w=S.wb&&S.wb[a.n];
  const body=w?w.words.map(x=>`<span class="w" data-w="${x.p}">${esc(x.t)}</span>`).join(' '):esc(a.ar);
  return body+`<span class="marker">${a.n}</span>`;
 }
-function applyWords(){S.ayahs.forEach((a,i)=>{const el=document.querySelector('#a'+i+' .ar');if(el)el.innerHTML=arHtml(a)})}
+function wbSwap(){
+ if(!S.wb||S.idx<0||isSurahRec()||!S.playing)return;
+ const a=S.ayahs[S.idx],w=a&&S.wb[a.n];
+ if(w&&audio.src!==w.url&&audio.currentTime<3){audio.src=w.url;audio.playbackRate=+S.speed;audio.play().catch(()=>{})}
+}
+function applyWords(){S.ayahs.forEach((a,i)=>{const el=document.querySelector('#a'+i+' .ar');if(!el)return;const has=!!(S.wb&&S.wb[a.n]);if(el.dataset.wb===String(has))return;el.dataset.wb=String(has);el.innerHTML=arHtml(a)})}
 let wbRaf=0,wbLast=null;
 function wbTick(){
  wbRaf=0;if(!S.playing||!S.wb||S.idx<0||isSurahRec())return clearWord();
@@ -347,7 +366,7 @@ $('playBtn').onclick=()=>{if(!S.ayahs.length){const l=store.get('last',null);if(
 $('prevBtn').onclick=()=>{if(isSurahRec()){audio.currentTime=Math.max(0,audio.currentTime-10);return}playAt(Math.max(0,S.idx-1))};
 $('nextBtn').onclick=()=>{if(isSurahRec()){audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);return}playAt(S.idx+1)};
 $('repeatBtn').onclick=()=>{S.repeat=!S.repeat;$('repeatBtn').setAttribute('aria-pressed',S.repeat)};
-$('reciterTop').onchange=e=>{S.reciter=e.target.value;store.set('reciter',S.reciter);S.wb=null;if(S.cur&&S.ayahs.length){applyWords();const cn=S.cur.number,tk=loadToken,rc=S.reciter;loadWords(cn).then(w=>{if(tk!==loadToken||!w||!S.cur||S.cur.number!==cn||S.reciter!==rc)return;S.wb=w;applyWords()})}if(isSurahRec())showToast('<b>'+esc(e.target.selectedOptions[0].text)+'</b> : la sourate est lue en entier, sans surligner les versets. Les boutons ⏮ ⏭ reculent ou avancent de 10 secondes. Le mode mémorisation verset par verset utilise les autres récitateurs.');if(S.playing&&S.idx>=0)playAt(S.idx)};
+$('reciterTop').onchange=e=>{S.reciter=e.target.value;store.set('reciter',S.reciter);S.wb=null;if(S.cur&&S.ayahs.length){applyWords();const cn=S.cur.number,tk=loadToken,rc=S.reciter;loadWords(cn,w=>{if(tk!==loadToken||!S.cur||S.cur.number!==cn||S.reciter!==rc)return;S.wb=w;applyWords()},S.idx>=0?S.ayahs[S.idx].n:1)}if(isSurahRec())showToast('<b>'+esc(e.target.selectedOptions[0].text)+'</b> : la sourate est lue en entier, sans surligner les versets. Les boutons ⏮ ⏭ reculent ou avancent de 10 secondes. Le mode mémorisation verset par verset utilise les autres récitateurs.');if(S.playing&&S.idx>=0)playAt(S.idx)};
 $('backBtn').onclick=()=>{document.body.classList.remove('reading');if(curView!=='coran')go('coran')};
 $('settingsBtn').onclick=()=>{const d=$('settings');if(d.showModal)d.showModal();else d.setAttribute('open','')};
 $('closeSet').onclick=()=>{const d=$('settings');if(d.close)d.close();else d.removeAttribute('open')};
@@ -1309,7 +1328,7 @@ async function dlSurah(n){
  if(!navigator.onLine){showToast('Connectez-vous à Internet pour télécharger.');return}
  dlBusy=true;
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
- if(!S.wb){const w=await loadWords(n);if(w&&S.cur&&S.cur.number===n){S.wb=w;applyWords()}}
+ {const w=await loadWords(n);if(w&&S.cur&&S.cur.number===n){S.wb=w;applyWords()}}
  const urls=S.ayahs.map((a,i)=>audioUrl(i,false));const c=await caches.open(AUD_CACHE);let bytes=0,ok=0,known=true;
  for(let i=0;i<urls.length;i++){
   btn.textContent=`Téléchargement… ${i+1}/${urls.length}`;
