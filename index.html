@@ -78,6 +78,10 @@ main{overflow-y:auto;scroll-behavior:smooth}
 .tznew{flex:none;background:#16365f;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
 @keyframes tzglow{0%,100%{box-shadow:0 4px 18px rgba(240,194,75,.35)}50%{box-shadow:0 4px 28px rgba(246,212,122,.85)}}
 @media (prefers-reduced-motion:reduce){.tzspecial{animation:none}}
+header.top{flex-wrap:wrap}
+.dedic{order:5;flex:1 1 100%;text-align:center;font-size:12px;line-height:1.35;margin:-4px 0 0;color:#f6d47a;letter-spacing:.01em;opacity:.95}
+@media(max-width:800px){.dedic{order:-1;margin:-2px 0 2px}}
+.dedic span{font-family:Amiri,serif;font-size:15px}
 .dhikr .tl{font-style:italic;font-size:15px;line-height:1.55;color:var(--muted);margin:8px 0 0}
 .ayah .tl,.basmala+.tl{margin-top:6px;font-style:italic;font-size:15px;line-height:1.5;color:var(--muted)}.basmala+.tl{margin:-12px 0 20px}
 .arow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.arow button{white-space:nowrap}
@@ -338,6 +342,7 @@ h2.t .arsub{font-size:22px;color:var(--teal);margin-top:2px;opacity:1}
 <header class="top">
   <button class="iconbtn back" id="backBtn" aria-label="Liste des sourates"><span class="ico" aria-hidden="true">📖</span><span class="lbl">Sourates<span class="arsub" lang="ar" dir="rtl">السور</span></span></button>
   <h1><img src="icon-192.png" alt="" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-inline-end:8px"><span class="brand">L’Aube de l’Islam</span> <span class="ar">فجر الإسلام</span></h1>
+  <div class="dedic" lang="fr"><span lang="ar" dir="rtl">صدقة جارية</span> — Sadaqa jariya à la mémoire de mes parents, qu’Allah leur fasse miséricorde</div>
   <button class="iconbtn" id="settingsBtn" aria-label="Réglages"><span class="ico" aria-hidden="true">⚙️</span><span class="lbl">Réglages<span class="arsub" lang="ar" dir="rtl">الإعدادات</span></span></button>
 </header>
 <nav class="tabs" id="tabs" aria-label="Sections">
@@ -492,14 +497,14 @@ h2.t .arsub{font-size:22px;color:var(--teal);margin-top:2px;opacity:1}
   </div></details>
   <p class="src" style="text-align:center;margin:14px 0 0">🤲 Cette application est une <i>sadaqa jariya</i>. Partagez-la et faites une dou‘a pour nous et nos parents.</p>
   <div id="donBox" hidden style="text-align:center;margin-top:14px"><a class="btn sm" id="donBtn" href="#" target="_blank" rel="noopener">🤍 Soutenir l’application</a><p class="src" style="margin:6px 0 0">L’application reste gratuite et sans publicité. Un don, même petit, aide à l’améliorer.</p></div>
-  <p class="src" style="text-align:center;margin:8px 0 0">Version 46 · © 2026 far · L’Aube de l’Islam<br>Tous droits réservés. Reproduction interdite sans autorisation.</p>
+  <p class="src" style="text-align:center;margin:8px 0 0">Version 47 · © 2026 far · L’Aube de l’Islam<br>Tous droits réservés. Reproduction interdite sans autorisation.</p>
   <div class="tools" style="justify-content:flex-end"><button class="chip primary" id="closeSet">Fermer</button></div>
 </dialog>
 
 <p class="note" id="toast" role="alert" hidden></p>
 <audio id="audio" preload="auto"></audio>
 <script src="adhan.min.js?v=34"></script>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 <!-- Compteur de visites anonyme (GoatCounter) : invisible, sans cookies, sans publicité -->
 <script data-goatcounter="https://aube-islam.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
