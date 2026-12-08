@@ -308,27 +308,47 @@ ol.steps li,details.card li{margin-bottom:6px}
 .pals button{border:2px solid transparent;border-radius:12px;padding:6px;background:var(--bg);font-size:13px;display:grid;gap:4px;justify-items:center;min-height:64px}
 .pals button i{width:100%;height:28px;border-radius:8px;display:block}
 .pals button[aria-pressed=true]{border-color:var(--gold)}
+/* v44 : bouton Sourates bien visible (doré, plein) / Réglages discret (contour, engrenage) */
+header.top #backBtn{display:inline-flex!important;align-items:center;gap:6px;background:linear-gradient(180deg,#fff3c4 0%,#f6d47a 45%,#d9a93c 100%);color:#0b2e27;border:2px solid #fff3c4;font-weight:800;font-size:16px;letter-spacing:.3px;padding:0 16px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.35),0 0 0 3px rgba(246,212,122,.25);text-shadow:0 1px 0 rgba(255,255,255,.5)}
+header.top #backBtn:hover,header.top #backBtn:active{filter:brightness(1.07);transform:translateY(-1px)}
+header.top #backBtn .ico{font-size:19px}
+header.top #settingsBtn{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.18);border:1px dashed rgba(255,255,255,.45);color:#e8eef0;font-weight:500;font-size:13px;border-radius:10px;opacity:.9}
+header.top #settingsBtn .ico{font-size:15px}
+@media(max-width:420px){header.top #backBtn{font-size:15px;padding:0 14px!important;min-height:40px!important}header.top #settingsBtn{font-size:12px;padding:0 9px!important}}
+/* v45 : arabe sous chaque menu (petite ligne) */
+.arsub{display:block;text-align:left;font-family:Amiri,serif;font-weight:400;font-size:.8em;line-height:1.15;opacity:.85;letter-spacing:0;text-shadow:none}
+nav.tabs a{flex-direction:column;justify-content:center;gap:0;line-height:1.15;padding:5px 14px;text-align:center}
+nav.tabs a .arsub,header.top .lbl .arsub{text-align:center}nav.tabs a .arsub{font-size:14px;margin-top:1px}
+nav.tabs a[aria-current=page] .arsub{opacity:1}
+header.top #backBtn .lbl,header.top #settingsBtn .lbl{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:3px 0}
+header.top #backBtn .arsub{font-size:15px;font-weight:700}
+header.top #settingsBtn .arsub{font-size:13px}
+h2.t .arsub{font-size:22px;color:var(--teal);margin-top:2px;opacity:1}
+.card h3 .arsub{font-size:17px;color:var(--teal);opacity:.9}
+.hero h3 .arsub,.hero h2 .arsub{color:#f6d47a}
+.ref .arsub{display:inline-block;margin:0 8px;font-size:16px}
+@media(max-width:800px){nav.tabs a{padding:4px 12px}nav.tabs a .arsub{font-size:13px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <button class="iconbtn back" id="backBtn" aria-label="Liste des sourates">📖 Sourates</button>
+  <button class="iconbtn back" id="backBtn" aria-label="Liste des sourates"><span class="ico" aria-hidden="true">📖</span><span class="lbl">Sourates<span class="arsub" lang="ar" dir="rtl">السور</span></span></button>
   <h1><img src="icon-192.png" alt="" style="width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-inline-end:8px"><span class="brand">L’Aube de l’Islam</span> <span class="ar">فجر الإسلام</span></h1>
-  <button class="iconbtn" id="settingsBtn">Réglages</button>
+  <button class="iconbtn" id="settingsBtn" aria-label="Réglages"><span class="ico" aria-hidden="true">⚙️</span><span class="lbl">Réglages<span class="arsub" lang="ar" dir="rtl">الإعدادات</span></span></button>
 </header>
 <nav class="tabs" id="tabs" aria-label="Sections">
-  <a href="#accueil" data-v="accueil">Accueil</a>
-  <a href="#coran" data-v="coran">Coran</a>
-  <a href="#salat" data-v="salat">Apprendre la prière</a>
-  <a href="#priere" data-v="priere">Prière et Qibla</a>
-  <a href="#ramadan" data-v="ramadan">Ramadan</a>
-  <a href="#calendrier" data-v="calendrier">Calendrier</a>
-  <a href="#zakat" data-v="zakat">Zakat</a>
-  <a href="#recherche" data-v="recherche">Recherche</a>
-  <a href="#favoris" data-v="favoris">Favoris</a>
-  <a href="#khatma" data-v="khatma">Khatma</a>
-  <a href="#adhkar" data-v="adhkar">Adhkar</a>
-  <a href="#tasbih" data-v="tasbih">Tasbih</a>
+  <a href="#accueil" data-v="accueil"><span class="fr">Accueil</span><span class="arsub" lang="ar" dir="rtl">الرئيسية</span></a>
+  <a href="#coran" data-v="coran"><span class="fr">Coran</span><span class="arsub" lang="ar" dir="rtl">القرآن</span></a>
+  <a href="#salat" data-v="salat"><span class="fr">Apprendre la prière</span><span class="arsub" lang="ar" dir="rtl">تعلّم الصلاة</span></a>
+  <a href="#priere" data-v="priere"><span class="fr">Prière et Qibla</span><span class="arsub" lang="ar" dir="rtl">الصلاة والقبلة</span></a>
+  <a href="#ramadan" data-v="ramadan"><span class="fr">Ramadan</span><span class="arsub" lang="ar" dir="rtl">رمضان</span></a>
+  <a href="#calendrier" data-v="calendrier"><span class="fr">Calendrier</span><span class="arsub" lang="ar" dir="rtl">التقويم</span></a>
+  <a href="#zakat" data-v="zakat"><span class="fr">Zakat</span><span class="arsub" lang="ar" dir="rtl">الزكاة</span></a>
+  <a href="#recherche" data-v="recherche"><span class="fr">Recherche</span><span class="arsub" lang="ar" dir="rtl">البحث</span></a>
+  <a href="#favoris" data-v="favoris"><span class="fr">Favoris</span><span class="arsub" lang="ar" dir="rtl">المفضّلة</span></a>
+  <a href="#khatma" data-v="khatma"><span class="fr">Khatma</span><span class="arsub" lang="ar" dir="rtl">الختمة</span></a>
+  <a href="#adhkar" data-v="adhkar"><span class="fr">Adhkar</span><span class="arsub" lang="ar" dir="rtl">الأذكار</span></a>
+  <a href="#tasbih" data-v="tasbih"><span class="fr">Tasbih</span><span class="arsub" lang="ar" dir="rtl">التسبيح</span></a>
 </nav>
 
 <div class="views">
@@ -344,10 +364,10 @@ ol.steps li,details.card li{margin-bottom:6px}
     </div>
   </section>
 
-  <section class="view" id="v-salat"><div class="page"><h2 class="t">Apprendre la prière</h2><div id="guideBox"></div></div></section>
+  <section class="view" id="v-salat"><div class="page"><h2 class="t">Apprendre la prière<span class="arsub" lang="ar" dir="rtl">تعلّم الصلاة</span></h2><div id="guideBox"></div></div></section>
 
   <section class="view" id="v-priere"><div class="page">
-    <h2 class="t">Horaires de prière et Qibla</h2>
+    <h2 class="t">Horaires de prière et Qibla<span class="arsub" lang="ar" dir="rtl">مواقيت الصلاة والقبلة</span></h2>
     <div class="card">
       <h3 id="pCity">Choisissez votre ville</h3>
       <div class="row" style="margin-bottom:10px">
@@ -376,43 +396,43 @@ ol.steps li,details.card li{margin-bottom:6px}
       <p class="muted" id="methodInfo" hidden style="font-size:13px;margin:6px 0 0"></p>
     </div>
     <div class="grid2">
-      <div class="card"><h3>Aujourd'hui</h3><p class="muted" id="hijri" style="margin:0 0 10px"></p><div class="times" id="times"><p class="muted">Choisissez une ville pour voir les horaires.</p></div>
+      <div class="card"><h3>Aujourd'hui<span class="arsub" lang="ar" dir="rtl">اليوم</span></h3><p class="muted" id="hijri" style="margin:0 0 10px"></p><div class="times" id="times"><p class="muted">Choisissez une ville pour voir les horaires.</p></div>
         <div class="row" style="margin-top:12px"><button class="btn gold" id="notifBtn">Activer les rappels</button></div>
         <p class="src" id="notifNote">Les rappels s'affichent à l'heure de chaque prière quand l'application est ouverte ou installée et active.</p></div>
-      <div class="card" style="text-align:center"><h3>Direction de la Qibla</h3>
+      <div class="card" style="text-align:center"><h3>Direction de la Qibla<span class="arsub" lang="ar" dir="rtl">اتجاه القبلة</span></h3>
         <div class="compass"><div class="dial" id="dial"><span>N</span></div><div class="needle" id="needle"><svg viewBox="0 0 100 100"><path d="M50 8 L58 50 L50 44 L42 50 Z" fill="#c9952b"/><path d="M50 92 L58 50 L50 56 L42 50 Z" fill="#9cbcb3"/><rect x="45" y="2" width="10" height="9" rx="1" fill="#14302a"/><circle cx="50" cy="50" r="5" fill="#0b7a5f"/></svg></div></div>
         <p class="big" id="qDeg">--°</p><p class="muted" id="qTxt">depuis le Nord, dans le sens des aiguilles d'une montre</p>
         <button class="btn green" id="compassBtn">Activer la boussole</button>
         <p class="src">Sur téléphone, tenez l'appareil à plat et loin des objets métalliques.</p>
         <details style="text-align:left;margin-top:8px"><summary class="src" style="cursor:pointer">Diagnostic de la boussole (pour une capture d'écran)</summary><pre id="diag" style="white-space:pre-wrap;font-size:12px;background:var(--bg);padding:10px;border-radius:8px"></pre><button class="btn gold" id="diagCopy" type="button">Copier le diagnostic</button></details></div>
     </div>
-    <div class="card"><h3>Adhan à l’heure de la prière</h3><p class="muted" style="margin-top:0">Quand les rappels sont activés, l’adhan est joué à l’heure de chaque prière (application ouverte). Pour le Fajr, La Mecque utilise l’adhan du Fajr.</p>
+    <div class="card"><h3>Adhan à l’heure de la prière<span class="arsub" lang="ar" dir="rtl">الأذان عند وقت الصلاة</span></h3><p class="muted" style="margin-top:0">Quand les rappels sont activés, l’adhan est joué à l’heure de chaque prière (application ouverte). Pour le Fajr, La Mecque utilise l’adhan du Fajr.</p>
       <div class="row"><select class="field" id="muezSel" style="flex:1;min-width:200px" aria-label="Muezzin"></select><button class="btn green" id="adhanTest" type="button">▶ Écouter l’adhan</button></div></div>
-    <div class="card"><h3>Mosquées proches</h3><div class="row" style="margin-bottom:10px"><select class="field" id="mosqR" style="width:auto" aria-label="Rayon"><option value="1500">1,5 km</option><option value="3000" selected>3 km</option><option value="7000">7 km</option><option value="15000">15 km</option></select><button class="btn gold" id="mosqBtn" type="button">Trouver les mosquées</button></div>
+    <div class="card"><h3>Mosquées proches<span class="arsub" lang="ar" dir="rtl">المساجد القريبة</span></h3><div class="row" style="margin-bottom:10px"><select class="field" id="mosqR" style="width:auto" aria-label="Rayon"><option value="1500">1,5 km</option><option value="3000" selected>3 km</option><option value="7000">7 km</option><option value="15000">15 km</option></select><button class="btn gold" id="mosqBtn" type="button">Trouver les mosquées</button></div>
       <div id="mosqMap" style="height:320px;border-radius:12px;overflow:hidden;display:none;margin-bottom:10px"></div><div id="mosqList"></div></div>
-    <div class="card"><h3>Qibla sur la carte</h3><p class="muted" style="margin-top:0">Sans boussole : la ligne dorée part de votre position vers la Kaaba. Repérez une rue ou un bâtiment dans cette direction.</p>
+    <div class="card"><h3>Qibla sur la carte<span class="arsub" lang="ar" dir="rtl">القبلة على الخريطة</span></h3><p class="muted" style="margin-top:0">Sans boussole : la ligne dorée part de votre position vers la Kaaba. Repérez une rue ou un bâtiment dans cette direction.</p>
       <div class="row" style="margin-bottom:10px"><button class="btn green" id="mapBtn">Afficher la carte</button><button class="btn" id="mapAll" hidden>Voir jusqu'à La Mecque</button></div>
       <div id="qmap" style="height:360px;border-radius:12px;overflow:hidden;display:none"></div>
     </div>
   </div></section>
 
-  <section class="view" id="v-ramadan"><div class="page"><h2 class="t">Ramadan</h2><div id="ramBox"></div></div></section>
-  <section class="view" id="v-zakat"><div class="page"><h2 class="t">Calculer ma zakat</h2><div id="zakBox"></div></div></section>
-  <section class="view" id="v-calendrier"><div class="page"><h2 class="t">Calendrier musulman</h2><div id="calBox"></div></div></section>
+  <section class="view" id="v-ramadan"><div class="page"><h2 class="t">Ramadan<span class="arsub" lang="ar" dir="rtl">رمضان</span></h2><div id="ramBox"></div></div></section>
+  <section class="view" id="v-zakat"><div class="page"><h2 class="t">Calculer ma zakat<span class="arsub" lang="ar" dir="rtl">حساب الزكاة</span></h2><div id="zakBox"></div></div></section>
+  <section class="view" id="v-calendrier"><div class="page"><h2 class="t">Calendrier musulman<span class="arsub" lang="ar" dir="rtl">التقويم الهجري</span></h2><div id="calBox"></div></div></section>
 
   <section class="view" id="v-recherche"><div class="page">
-    <h2 class="t">Rechercher dans le Coran</h2>
+    <h2 class="t">Rechercher dans le Coran<span class="arsub" lang="ar" dir="rtl">البحث في القرآن</span></h2>
     <form id="sForm" class="card"><div class="row"><input class="field" id="sQ" style="flex:1;min-width:200px" placeholder="Un mot en arabe, français, anglais ou en phonétique" aria-label="Recherche"><button class="btn gold">Chercher</button></div>
       <div class="row" style="margin-top:10px"><div class="seg" id="sScope"><button type="button" data-s="all" aria-pressed="true">Tout</button><button type="button" data-s="ar" aria-pressed="false">Arabe</button><button type="button" data-s="fr" aria-pressed="false">Français</button><button type="button" data-s="en" aria-pressed="false">Anglais</button><button type="button" data-s="tl" aria-pressed="false">Phonétique</button></div></div></form>
     <div class="card" id="sRes"><p class="empty">Exemples : « patience », « paradis », « mercy », « صبر ».</p></div>
   </div></section>
 
-  <section class="view" id="v-favoris"><div class="page"><h2 class="t">Mes versets favoris</h2><div id="favList"></div></div></section>
-  <section class="view" id="v-khatma"><div class="page"><h2 class="t">Objectif de lecture (khatma)</h2><div id="khatmaBox"></div></div></section>
-  <section class="view" id="v-adhkar"><div class="page"><h2 class="t">Adhkar du matin et du soir</h2>
+  <section class="view" id="v-favoris"><div class="page"><h2 class="t">Mes versets favoris<span class="arsub" lang="ar" dir="rtl">آياتي المفضّلة</span></h2><div id="favList"></div></div></section>
+  <section class="view" id="v-khatma"><div class="page"><h2 class="t">Objectif de lecture (khatma)<span class="arsub" lang="ar" dir="rtl">هدف الختمة</span></h2><div id="khatmaBox"></div></div></section>
+  <section class="view" id="v-adhkar"><div class="page"><h2 class="t">Adhkar du matin et du soir<span class="arsub" lang="ar" dir="rtl">أذكار الصباح والمساء</span></h2>
     <div class="row" style="margin-bottom:14px"><div class="seg" id="adhSeg"><button type="button" data-a="matin" aria-pressed="true">Matin</button><button type="button" data-a="soir" aria-pressed="false">Soir</button></div><button class="btn" id="adhReset">Remettre à zéro</button></div>
     <div id="adhList"></div></div></section>
-  <section class="view" id="v-tasbih"><div class="page"><h2 class="t">Tasbih</h2>
+  <section class="view" id="v-tasbih"><div class="page"><h2 class="t">Tasbih<span class="arsub" lang="ar" dir="rtl">التسبيح</span></h2>
     <div class="seg tbsel" id="tbSel"></div>
     <div class="card tbcard"><div class="ar-txt" id="tbAr" style="text-align:center"></div><p class="tbtl" id="tbTl"></p><p class="muted" id="tbFr" style="text-align:center;margin:0"></p>
       <button class="tbbtn" id="tbBtn" aria-label="Compter"><span id="tbCount">0</span><small id="tbOf"></small></button>
@@ -432,7 +452,7 @@ ol.steps li,details.card li{margin-bottom:6px}
 </footer>
 
 <dialog id="settings">
-  <h3>Réglages</h3>
+  <h3>Réglages<span class="arsub" lang="ar" dir="rtl">الإعدادات</span></h3>
   <label>Couleurs de l'application</label>
   <div class="pals" id="pals"></div>
   <label>Motif de décoration</label>
@@ -468,14 +488,14 @@ ol.steps li,details.card li{margin-bottom:6px}
   </div></details>
   <p class="src" style="text-align:center;margin:14px 0 0">🤲 Cette application est une <i>sadaqa jariya</i>. Partagez-la et faites une dou‘a pour nous et nos parents.</p>
   <div id="donBox" hidden style="text-align:center;margin-top:14px"><a class="btn sm" id="donBtn" href="#" target="_blank" rel="noopener">🤍 Soutenir l’application</a><p class="src" style="margin:6px 0 0">L’application reste gratuite et sans publicité. Un don, même petit, aide à l’améliorer.</p></div>
-  <p class="src" style="text-align:center;margin:8px 0 0">Version 42 · © 2026 far · L’Aube de l’Islam<br>Tous droits réservés. Reproduction interdite sans autorisation.</p>
+  <p class="src" style="text-align:center;margin:8px 0 0">Version 45 · © 2026 far · L’Aube de l’Islam<br>Tous droits réservés. Reproduction interdite sans autorisation.</p>
   <div class="tools" style="justify-content:flex-end"><button class="chip primary" id="closeSet">Fermer</button></div>
 </dialog>
 
 <p class="note" id="toast" role="alert" hidden></p>
 <audio id="audio" preload="auto"></audio>
 <script src="adhan.min.js?v=34"></script>
-<script src="app.js?v=34"></script>
+<script src="app.js?v=45"></script>
 <!-- Compteur de visites anonyme (GoatCounter) : invisible, sans cookies, sans publicité -->
 <script data-goatcounter="https://aube-islam.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

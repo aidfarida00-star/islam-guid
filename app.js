@@ -127,6 +127,7 @@ function memoPanel(){
 }
 function renderReader(){
  const s=S.cur;
+ S.memo.hide=false; /* v43 : l'arabe est toujours net à l'ouverture d'une sourate */
  $('reader').innerHTML=`<section class="shead"><div class="sar">${esc(s.name)}</div>
   <h2>${s.number}. ${esc(s.tname)}</h2><p>${esc(s.meaning)} · ${typeFr(s.type)} · ${s.count} versets</p>
   <div class="tools"><button class="chip primary" id="playAll">Écouter la sourate</button>
@@ -647,19 +648,19 @@ async function renderHome(){
  try{const d=await getFile(S.tr==='none'?'fr':S.tr);const v=d[vs-1].verses[va-1];vtxt=v.text;vtr=v.translation;vname=d[vs-1].transliteration}catch(e){}
  const k=S.surahs.length?khatmaStats():null;
  box.innerHTML=`<div class="card hero"><p class="muted" style="margin:0">${esc(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}${hijri()?' · '+esc(hijri()):''}</p>
-  <h2 style="font-size:28px;margin:6px 0 10px">Assalamou alaykoum</h2>
+  <h2 style="font-size:28px;margin:6px 0 10px">Assalamou alaykoum<span class="arsub" lang="ar" dir="rtl">السلام عليكم</span></h2>
   ${nx?`<p style="margin:0">Prochaine prière : <b>${nx.n}</b> à ${hm(nx.at)}, dans ${until(nx.at)}</p>`:`<p style="margin:0"><a href="#priere" style="color:#f6d47a">Choisissez votre ville</a> pour voir les horaires de prière.</p>`}</div>
-  <div class="card"><div class="ref">Verset du jour${vname?' · '+esc(vname)+' '+vs+':'+va:''}</div>
+  <div class="card"><div class="ref">Verset du jour<span class="arsub" lang="ar" dir="rtl">آية اليوم</span>${vname?' · '+esc(vname)+' '+vs+':'+va:''}</div>
    ${vtxt?`<div class="ar-txt">${esc(vtxt)}</div><p>${esc(vtr||'')}</p>`:'<p class="muted">Chargement…</p>'}
    <div class="row"><button class="btn gold" id="hVotd">Lire et écouter</button><button class="btn" id="hVshare">Partager en image</button><button class="btn" id="hVfav">${isFav(vs,va)?'★ Dans les favoris':'☆ Ajouter aux favoris'}</button></div></div>
   <div class="grid2">
-   <div class="card" style="grid-column:1/-1"><div class="ref">Hadith du jour</div><p style="font-size:18px;margin:6px 0">« ${esc(hadithOfDay()[0])} »</p><p class="src" style="margin:0">${esc(hadithOfDay()[1])} · traduction du sens</p></div>
-   <div class="card"><h3>Prochains événements</h3>${hFmt?upcoming(3).map(e=>`<div class="evt" style="--c:${CATS[e.cat][1]}"><div><b>${esc(e.t)}</b><div class="muted">${esc(e.date.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}</div></div><span class="pill">${inDays(e.days)}</span></div>`).join(''):''}<button class="btn" id="hCal" style="margin-top:10px">Voir le calendrier</button></div>
-   <div class="card"><h3>Reprendre la lecture</h3>${last&&S.surahs[last.s-1]?`<p class="muted">${esc(S.surahs[last.s-1].tname)}, verset ${+last.a}</p><button class="btn green" id="hResume">Continuer</button>`:'<p class="muted">Commencez par Al-Fatiha.</p><button class="btn green" id="hStart">Ouvrir le Coran</button>'}</div>
-   <div class="card"><h3>Ma khatma</h3>${k?`<div class="bar"><i style="width:${k.pct}%"></i></div><p class="muted">${k.pct.toLocaleString('fr-FR')} % lu${k.perDay?` · objectif : ${k.perDay} versets aujourd’hui`:''}</p>`:'<p class="muted">Chargement…</p>'}<button class="btn" id="hKhatma">Voir ma progression</button></div>
-   <div class="card"><h3>${h<15?'Adhkar du matin':'Adhkar du soir'}</h3><p class="muted">Les invocations authentiques, avec compteur.</p><button class="btn" id="hAdhkar">Commencer</button></div>
-   <div class="card"><h3>Apprendre la prière</h3><p class="muted">Ablutions, positions et paroles, étape par étape.</p><button class="btn" id="hSalat">Commencer</button></div>
-   <div class="card"><h3>Mémoriser</h3><p class="muted">Répétez un verset plusieurs fois et masquez le texte pour réviser.</p><button class="btn" id="hMemo">Choisir une sourate</button></div>
+   <div class="card" style="grid-column:1/-1"><div class="ref">Hadith du jour<span class="arsub" lang="ar" dir="rtl">حديث اليوم</span></div><p style="font-size:18px;margin:6px 0">« ${esc(hadithOfDay()[0])} »</p><p class="src" style="margin:0">${esc(hadithOfDay()[1])} · traduction du sens</p></div>
+   <div class="card"><h3>Prochains événements<span class="arsub" lang="ar" dir="rtl">المناسبات القادمة</span></h3>${hFmt?upcoming(3).map(e=>`<div class="evt" style="--c:${CATS[e.cat][1]}"><div><b>${esc(e.t)}</b><div class="muted">${esc(e.date.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}</div></div><span class="pill">${inDays(e.days)}</span></div>`).join(''):''}<button class="btn" id="hCal" style="margin-top:10px">Voir le calendrier</button></div>
+   <div class="card"><h3>Reprendre la lecture<span class="arsub" lang="ar" dir="rtl">متابعة القراءة</span></h3>${last&&S.surahs[last.s-1]?`<p class="muted">${esc(S.surahs[last.s-1].tname)}, verset ${+last.a}</p><button class="btn green" id="hResume">Continuer</button>`:'<p class="muted">Commencez par Al-Fatiha.</p><button class="btn green" id="hStart">Ouvrir le Coran</button>'}</div>
+   <div class="card"><h3>Ma khatma<span class="arsub" lang="ar" dir="rtl">ختمتي</span></h3>${k?`<div class="bar"><i style="width:${k.pct}%"></i></div><p class="muted">${k.pct.toLocaleString('fr-FR')} % lu${k.perDay?` · objectif : ${k.perDay} versets aujourd’hui`:''}</p>`:'<p class="muted">Chargement…</p>'}<button class="btn" id="hKhatma">Voir ma progression</button></div>
+   <div class="card"><h3>${h<15?'Adhkar du matin<span class="arsub" lang="ar" dir="rtl">أذكار الصباح</span>':'Adhkar du soir<span class="arsub" lang="ar" dir="rtl">أذكار المساء</span>'}</h3><p class="muted">Les invocations authentiques, avec compteur.</p><button class="btn" id="hAdhkar">Commencer</button></div>
+   <div class="card"><h3>Apprendre la prière<span class="arsub" lang="ar" dir="rtl">تعلّم الصلاة</span></h3><p class="muted">Ablutions, positions et paroles, étape par étape.</p><button class="btn" id="hSalat">Commencer</button></div>
+   <div class="card"><h3>Mémoriser<span class="arsub" lang="ar" dir="rtl">الحفظ</span></h3><p class="muted">Répétez un verset plusieurs fois et masquez le texte pour réviser.</p><button class="btn" id="hMemo">Choisir une sourate</button></div>
   </div>`;
  $('hVotd').onclick=()=>openSurah(vs,va);
  $('hVshare').onclick=()=>shareVerse(vs,va);
@@ -806,7 +807,7 @@ function renderCal(){
   <div class="cgrid" style="margin-top:12px">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<span class="dow">${x}</span>`).join('')}${'<span></span>'.repeat(lead)}${days.map(cell).join('')}</div>
   <div class="row" style="margin-top:12px;justify-content:space-between"><div class="legend">${Object.values(CATS).map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join('')}</div><button class="btn" id="calToday">Aujourd’hui</button></div>
   <div id="calDay">${selDay?dayInfo(selDay):''}</div></div>
-  <div class="card"><h3>Prochains événements</h3>${up.map(e=>`<div class="evt" style="--c:${CATS[e.cat][1]}"><div><b>${esc(e.t)}</b><div class="muted">${e.h.d} ${HM[e.h.m-1]} ${e.h.y} · ${esc(e.date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</div></div><span class="pill">${inDays(e.days)}</span></div>`).join('')}</div>
+  <div class="card"><h3>Prochains événements<span class="arsub" lang="ar" dir="rtl">المناسبات القادمة</span></h3>${up.map(e=>`<div class="evt" style="--c:${CATS[e.cat][1]}"><div><b>${esc(e.t)}</b><div class="muted">${e.h.d} ${HM[e.h.m-1]} ${e.h.y} · ${esc(e.date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</div></div><span class="pill">${inDays(e.days)}</span></div>`).join('')}</div>
   <p class="src">Calendrier Umm al-Qura. Le début des mois (Ramadan, Aïd…) peut varier d’un jour selon l’observation de la lune et votre pays : suivez l’annonce de votre mosquée.</p>`;
  $('calPrev').onclick=()=>{calM--;if(calM<1){calM=12;calY--}calSel=null;renderCal()};
  $('calNext').onclick=()=>{calM++;if(calM>12){calM=1;calY++}calSel=null;renderCal()};
