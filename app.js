@@ -1208,20 +1208,44 @@ function renderRamadan(){
 }
 
 /* ---------- Zakat ---------- */
+const ZT={
+ fr:{h1:'1. Le seuil (nisab)',p1:'La zakat est due si vos biens atteignent le nisab, la valeur de <b>85 g d’or</b> (ou 595 g d’argent), et que vous les possédez depuis une année lunaire complète (hawl).',
+  gold:['Prix d’1 gramme d’or','Regardez le cours du jour'],silver:['Prix d’1 gramme d’argent','Facultatif'],base:'Calculer le nisab avec',bg:'L’or (85 g)',bs:'L’argent (595 g)',
+  h2:'2. Vos biens',cash:['Argent liquide'],bank:['Comptes et épargne'],goldv:['Or et argent possédés (valeur)'],invest:['Actions, placements'],goods:['Marchandises à vendre'],loans:['Argent qu’on vous doit','Si vous êtes sûr d’être remboursé'],
+  h3:'3. À déduire',debts:['Dettes à payer maintenant'],
+  note:'Calcul simplifié à 2,5 %. Pour les cas particuliers (bijoux portés, retraite, entreprise, agriculture, bétail), demandez conseil à un imam ou à une personne de science.',
+  need:'Indiquez le prix du gramme d’or (ou d’argent) pour connaître le nisab.',total:'Total de vos biens',nisab:'Nisab',zakat:'Zakat',due:'2,5 % de vos biens, à donner si vous les possédez depuis une année lunaire (hawl).',no:'Pas de zakat due',below:'Vos biens sont en dessous du nisab.',loc:'fr-FR'},
+ ar:{h1:'1. النِّصاب',p1:'تجب الزكاة إذا بلغت أموالك النصاب، وهو قيمة <b>85 غرامًا من الذهب</b> (أو 595 غرامًا من الفضة)، وحال عليها الحَوْل (سنة قمرية كاملة).',
+  gold:['سعر غرام الذهب','انظر سعر اليوم'],silver:['سعر غرام الفضة','اختياري'],base:'احسب النصاب على أساس',bg:'الذهب (85 غ)',bs:'الفضة (595 غ)',
+  h2:'2. أموالك',cash:['النقود'],bank:['الحسابات البنكية والمدخرات'],goldv:['قيمة ما تملكه من ذهب وفضة'],invest:['الأسهم والاستثمارات'],goods:['عروض التجارة (بضائع للبيع)'],loans:['ديونك عند الناس','إذا كنت متأكدًا من استردادها'],
+  h3:'3. ما يُخصم',debts:['الديون الحالّة عليك'],
+  note:'حساب مبسّط بنسبة 2.5٪. في الحالات الخاصة (الحُلي المستعملة، التقاعد، الشركات، الزروع، الأنعام) استشر إمامًا أو أهل العلم.',
+  need:'أدخل سعر غرام الذهب (أو الفضة) لمعرفة النصاب.',total:'مجموع أموالك',nisab:'النصاب',zakat:'الزكاة',due:'2.5٪ من أموالك، تُخرج إذا حال عليها الحول.',no:'لا زكاة عليك',below:'أموالك أقل من النصاب.',loc:'ar-u-nu-latn'},
+ en:{h1:'1. The threshold (nisab)',p1:'Zakat is due if your wealth reaches the nisab, the value of <b>85 g of gold</b> (or 595 g of silver), and you have owned it for a full lunar year (hawl).',
+  gold:['Price of 1 gram of gold','Check today’s rate'],silver:['Price of 1 gram of silver','Optional'],base:'Calculate the nisab with',bg:'Gold (85 g)',bs:'Silver (595 g)',
+  h2:'2. Your wealth',cash:['Cash'],bank:['Bank accounts and savings'],goldv:['Gold and silver owned (value)'],invest:['Shares, investments'],goods:['Goods for sale'],loans:['Money owed to you','If you are sure to be repaid'],
+  h3:'3. To deduct',debts:['Debts due now'],
+  note:'Simplified calculation at 2.5%. For special cases (jewellery worn, pensions, business, agriculture, livestock), ask an imam or a person of knowledge.',
+  need:'Enter the price of a gram of gold (or silver) to know the nisab.',total:'Total of your wealth',nisab:'Nisab',zakat:'Zakat',due:'2.5% of your wealth, to be given once you have owned it for a lunar year (hawl).',no:'No zakat due',below:'Your wealth is below the nisab.',loc:'en-GB'}
+};
+function zLang(){const z=store.get('zlang',null);if(ZT[z])return z;const g=store.get('glang','fr');return ZT[g]?g:'fr'}
 function renderZakat(){
- const v=store.get('zakat',{});
- const f=(id,l,h)=>`<label class="zf"><span>${l}${h?`<small class="muted">${h}</small>`:''}</span><input class="field" type="number" inputmode="decimal" min="0" step="any" id="z_${id}" value="${v[id]??''}" placeholder="0"></label>`;
- $('zakBox').innerHTML=`<div class="card"><h3>1. Le seuil (nisab)</h3><p class="muted" style="margin-top:0">La zakat est due si vos biens atteignent le nisab, la valeur de <b>85 g d’or</b> (ou 595 g d’argent), et que vous les possédez depuis une année lunaire complète.</p>
-  <div class="grid2">${f('gold','Prix d’1 gramme d’or','Regardez le cours du jour')}${f('silver','Prix d’1 gramme d’argent','Facultatif')}</div>
-  <label class="zf"><span>Calculer le nisab avec</span><select class="field" id="z_base"><option value="gold"${v.base!=='silver'?' selected':''}>L’or (85 g)</option><option value="silver"${v.base==='silver'?' selected':''}>L’argent (595 g)</option></select></label></div>
- <div class="card"><h3>2. Vos biens</h3><div class="grid2">${f('cash','Argent liquide')}${f('bank','Comptes et épargne')}${f('goldv','Or et argent possédés (valeur)')}${f('invest','Actions, placements')}${f('goods','Marchandises à vendre')}${f('loans','Argent qu’on vous doit','Si vous êtes sûr d’être remboursé')}</div></div>
- <div class="card"><h3>3. À déduire</h3>${f('debts','Dettes à payer maintenant')}</div>
+ const v=store.get('zakat',{});const lg=zLang(),T=ZT[lg];
+ const f=(id,h)=>{const [l,hint]=T[id];return `<label class="zf"><span>${l}${hint?`<small class="muted">${hint}</small>`:''}</span><input class="field" type="number" inputmode="decimal" min="0" step="any" id="z_${id}" value="${v[id]??''}" placeholder="0" dir="ltr"></label>`};
+ const box=$('zakBox');box.dir=lg==='ar'?'rtl':'ltr';box.lang=lg;box.classList.toggle('zar',lg==='ar');
+ box.innerHTML=`<div class="seg" id="zLangSeg" style="margin-bottom:12px" dir="ltr">${[['fr','Français'],['ar','العربية'],['en','English']].map(([k,n])=>`<button type="button" data-zl="${k}" aria-pressed="${k===lg}">${n}</button>`).join('')}</div>
+ <div class="card"><h3>${T.h1}</h3><p class="muted" style="margin-top:0">${T.p1}</p>
+  <div class="grid2">${f('gold')}${f('silver')}</div>
+  <label class="zf"><span>${T.base}</span><select class="field" id="z_base"><option value="gold"${v.base!=='silver'?' selected':''}>${T.bg}</option><option value="silver"${v.base==='silver'?' selected':''}>${T.bs}</option></select></label></div>
+ <div class="card"><h3>${T.h2}</h3><div class="grid2">${f('cash')}${f('bank')}${f('goldv')}${f('invest')}${f('goods')}${f('loans')}</div></div>
+ <div class="card"><h3>${T.h3}</h3>${f('debts')}</div>
  <div class="card hero" id="zRes"></div>
- <p class="src">Calcul simplifié à 2,5 %. Pour les cas particuliers (bijoux portés, retraite, entreprise, agriculture, bétail), demandez conseil à un imam ou à une personne de science.</p>`;
+ <p class="src">${T.note}</p>`;
+ $('zLangSeg').onclick=e=>{const b=e.target.closest('[data-zl]');if(!b)return;store.set('zlang',b.dataset.zl);renderZakat()};
  const calc=()=>{const n=id=>Math.max(0,parseFloat(($('z_'+id)||{}).value)||0);const o={};['gold','silver','cash','bank','goldv','invest','goods','loans','debts'].forEach(k=>o[k]=n(k));o.base=$('z_base').value;store.set('zakat',o);
-  const nisab=o.base==='silver'?o.silver*595:o.gold*85;const total=o.cash+o.bank+o.goldv+o.invest+o.goods+o.loans-o.debts;const fmt=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:2});
-  $('zRes').innerHTML=!nisab?'<b>Indiquez le prix du gramme d’or (ou d’argent) pour connaître le nisab.</b>':`<p style="margin:0">Total de vos biens : <b>${fmt(total)}</b> · Nisab : <b>${fmt(nisab)}</b></p>`+(total>=nisab&&total>0?`<div class="big" style="margin-top:8px">Zakat : ${fmt(total*.025)}</div><p class="muted" style="margin:4px 0 0">2,5 % de vos biens, à donner si vous les possédez depuis une année lunaire.</p>`:`<div class="big" style="margin-top:8px">Pas de zakat due</div><p class="muted" style="margin:4px 0 0">Vos biens sont en dessous du nisab.</p>`)};
- $('zakBox').oninput=calc;$('zakBox').onchange=calc;calc();
+  const nisab=o.base==='silver'?o.silver*595:o.gold*85;const total=o.cash+o.bank+o.goldv+o.invest+o.goods+o.loans-o.debts;const fmt=x=>x.toLocaleString(T.loc,{maximumFractionDigits:2});const C=lg==='fr'?' : ':': ';
+  $('zRes').innerHTML=!nisab?`<b>${T.need}</b>`:`<p style="margin:0">${T.total}${C}<b>${fmt(total)}</b> · ${T.nisab}${C}<b>${fmt(nisab)}</b></p>`+(total>=nisab&&total>0?`<div class="big" style="margin-top:8px">${T.zakat}${C}${fmt(total*.025)}</div><p class="muted" style="margin:4px 0 0">${T.due}</p>`:`<div class="big" style="margin-top:8px">${T.no}</div><p class="muted" style="margin:4px 0 0">${T.below}</p>`)};
+ box.oninput=calc;box.onchange=calc;calc();
 }
 
 /* ---------- Mosquées proches ---------- */
