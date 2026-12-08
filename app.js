@@ -368,7 +368,7 @@ $('prevBtn').onclick=()=>{if(isSurahRec()){audio.currentTime=Math.max(0,audio.cu
 $('nextBtn').onclick=()=>{if(isSurahRec()){audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);return}playAt(S.idx+1)};
 $('repeatBtn').onclick=()=>{S.repeat=!S.repeat;$('repeatBtn').setAttribute('aria-pressed',S.repeat)};
 $('reciterTop').onchange=e=>{S.reciter=e.target.value;store.set('reciter',S.reciter);S.wb=null;if(S.cur&&S.ayahs.length){applyWords();const cn=S.cur.number,tk=loadToken,rc=S.reciter;loadWords(cn,w=>{if(tk!==loadToken||!S.cur||S.cur.number!==cn||S.reciter!==rc)return;S.wb=w;applyWords()},S.idx>=0?S.ayahs[S.idx].n:1)}if(isSurahRec())showToast('<b>'+esc(e.target.selectedOptions[0].text)+'</b> : la sourate est lue en entier, sans surligner les versets. Les boutons ⏮ ⏭ reculent ou avancent de 10 secondes. Le mode mémorisation verset par verset utilise les autres récitateurs.');if(S.playing&&S.idx>=0)playAt(S.idx)};
-$('backBtn').onclick=()=>{document.body.classList.remove('reading');if(curView!=='coran')go('coran')};
+$('backBtn').onclick=()=>{document.body.classList.remove('reading');if(curView!=='coran')go('coran');setTimeout(()=>{const c=document.querySelector('#list button[aria-current=true]');if(c)c.scrollIntoView({block:'center',behavior:'auto'})},60)};
 $('settingsBtn').onclick=()=>{const d=$('settings');if(d.showModal)d.showModal();else d.setAttribute('open','')};
 $('closeSet').onclick=()=>{const d=$('settings');if(d.close)d.close();else d.removeAttribute('open')};
 $('fsSel').onchange=e=>{S.fs=e.target.value;store.set('fs',S.fs);document.documentElement.style.setProperty('--fs',S.fs)};
@@ -1386,5 +1386,16 @@ scheduleReminders();
 try{eventReminder()}catch(e){}
 setInterval(()=>{if(curView==='priere')renderPrayer()},60000);
 setInterval(()=>{if(curView==='priere')diag()},1000);
-if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+/* service worker + mise à jour automatique : vérifie à chaque retour dans l'appli et recharge une fois la nouvelle version prête */
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{
+ const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false,pending=false;
+ const doReload=()=>{if(reloaded)return;if(!audio.paused){pending=true;return}reloaded=true;location.reload()};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl)doReload()});
+ audio.addEventListener('pause',()=>{if(pending)doReload()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  const chk=()=>{try{reg.update().catch(()=>{})}catch(e){}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+  setInterval(chk,30*60*1000);
+ }).catch(()=>{});
+}catch(e){}}
 }

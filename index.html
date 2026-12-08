@@ -171,6 +171,10 @@ nav.tabs a[aria-current=page]{background:var(--goldgrad);color:#3b2a05;font-weig
 .view{position:absolute;inset:0;overflow-y:auto;display:none}
 .view.on{display:block}
 #v-coran.on{display:block;overflow:hidden}
+/* v46 : la liste des sourates défile en entier (tapis déroulant) */
+#v-coran .app{grid-template-rows:minmax(0,1fr)}
+#v-coran aside,#v-coran main{min-height:0}
+#list{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding-bottom:12px}
 #v-coran .app{height:100%}
 footer.player{position:static;flex:none;height:auto;min-height:84px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 #toast{bottom:150px}
@@ -488,14 +492,14 @@ h2.t .arsub{font-size:22px;color:var(--teal);margin-top:2px;opacity:1}
   </div></details>
   <p class="src" style="text-align:center;margin:14px 0 0">🤲 Cette application est une <i>sadaqa jariya</i>. Partagez-la et faites une dou‘a pour nous et nos parents.</p>
   <div id="donBox" hidden style="text-align:center;margin-top:14px"><a class="btn sm" id="donBtn" href="#" target="_blank" rel="noopener">🤍 Soutenir l’application</a><p class="src" style="margin:6px 0 0">L’application reste gratuite et sans publicité. Un don, même petit, aide à l’améliorer.</p></div>
-  <p class="src" style="text-align:center;margin:8px 0 0">Version 45 · © 2026 far · L’Aube de l’Islam<br>Tous droits réservés. Reproduction interdite sans autorisation.</p>
+  <p class="src" style="text-align:center;margin:8px 0 0">Version 46 · © 2026 far · L’Aube de l’Islam<br>Tous droits réservés. Reproduction interdite sans autorisation.</p>
   <div class="tools" style="justify-content:flex-end"><button class="chip primary" id="closeSet">Fermer</button></div>
 </dialog>
 
 <p class="note" id="toast" role="alert" hidden></p>
 <audio id="audio" preload="auto"></audio>
 <script src="adhan.min.js?v=34"></script>
-<script src="app.js?v=45"></script>
+<script src="app.js?v=46"></script>
 <!-- Compteur de visites anonyme (GoatCounter) : invisible, sans cookies, sans publicité -->
 <script data-goatcounter="https://aube-islam.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
